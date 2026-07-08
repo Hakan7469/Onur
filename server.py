@@ -22613,6 +22613,19 @@ BINANCE_PHASE1_PUBLIC_CACHE_TTL_SEC = 300
 BINANCE_PHASE1_PUBLIC_DISK_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".binance_readonly_cache")
 BINANCE_PHASE1_PUBLIC_CACHE_BUILD_STATE: Dict[Tuple[str, str], Dict[str, Any]] = {}
 BINANCE_PHASE1_PUBLIC_CACHE_BUILD_LOCK = threading.Lock()
+BINANCE_PHASE1_DISK_CACHE_WARMUP_STATE: Dict[str, Any] = {
+    "status": "PENDING",
+    "started_utc": None,
+    "completed_utc": None,
+    "loaded_from_disk": 0,
+    "derived_from_1y": 0,
+    "skipped_missing": 0,
+    "target_count": 0,
+    "memory_cache_entry_count": 0,
+    "elapsed_ms": 0.0,
+}
+BINANCE_PHASE1_DISK_CACHE_WARMUP_LOCK = threading.Lock()
+BINANCE_PHASE1_DISK_CACHE_WARMUP_STARTED = False
 
 
 def _binance_phase1_base_payload(extra: Dict[str, Any] | None = None) -> Dict[str, Any]:
@@ -22995,6 +23008,7 @@ def route_binance_public_cache_status(_: Dict[str, Any]) -> Dict[str, Any]:
         "entries": rows,
         "disk_entries": disk_rows,
         "build_state": {("|".join(k)): v for k, v in BINANCE_PHASE1_PUBLIC_CACHE_BUILD_STATE.items()},
+        "warmup_state": dict(BINANCE_PHASE1_DISK_CACHE_WARMUP_STATE),
     })
 
 
@@ -23212,6 +23226,130 @@ def _binance_phase1_start_long_cache_build(symbol: str, tf: str) -> str:
     thread = threading.Thread(target=_binance_phase1_long_cache_build_worker, args=(symbol_n, tf_n), daemon=True)
     thread.start()
     return "CACHE_BUILD_STARTED"
+
+
+def _binance_phase1_disk_cache_warmup_targets() -> List[Tuple[str, str, str]]:
+    symbol = "SOLUSDT"
+    keys: List[Tuple[str, str, str]] = []
+    for tf in ("3m", "5m", "15m"):
+        keys.append(_binance_phase1_public_cache_key(symbol, tf, "1W"))
+    for tf in ("3m", "5m", "15m", "30m", "1h", "2h", "4h", "1d"):
+        keys.append(_binance_phase1_public_cache_key(symbol, tf, "1Y"))
+    return keys
+
+
+def _binance_phase1_seed_public_cache_from_disk(cache_key: Tuple[str, str, str], now_sec: float) -> bool:
+    cached = BINANCE_PHASE1_PUBLIC_CACHE.get(cache_key)
+    payload = (cached or {}).get("payload") or {}
+    if isinstance(payload.get("candles"), list) and payload.get("candles"):
+        return True
+    disk_cached = _binance_phase1_public_disk_cache_load(cache_key)
+    if not disk_cached or not isinstance(disk_cached.get("candles"), list) or not disk_cached.get("candles"):
+        return False
+    BINANCE_PHASE1_PUBLIC_CACHE[cache_key] = {"cached_ts": now_sec, "payload": disk_cached}
+    return True
+
+
+def _binance_phase1_seed_derived_lookback_from_1y(symbol_n: str, tf_n: str, lookback_n: str, now_sec: float) -> bool:
+    if lookback_n == "1Y":
+        return False
+    cache_key = _binance_phase1_public_cache_key(symbol_n, tf_n, lookback_n)
+    if _binance_phase1_seed_public_cache_from_disk(cache_key, now_sec):
+        return True
+    one_year_key = _binance_phase1_public_cache_key(symbol_n, tf_n, "1Y")
+    one_year_cached = BINANCE_PHASE1_PUBLIC_CACHE.get(one_year_key)
+    one_year_payload = (one_year_cached or {}).get("payload") if one_year_cached else None
+    if not one_year_payload:
+        one_year_payload = _binance_phase1_public_disk_cache_load(one_year_key)
+        if one_year_payload and isinstance(one_year_payload.get("candles"), list) and one_year_payload.get("candles"):
+            BINANCE_PHASE1_PUBLIC_CACHE[one_year_key] = {"cached_ts": now_sec, "payload": one_year_payload}
+    if not one_year_payload or not isinstance(one_year_payload.get("candles"), list) or not one_year_payload.get("candles"):
+        return False
+    tf_ms = _binance_phase1_interval_ms(tf_n)
+    source_candles = list(one_year_payload.get("candles") or [])
+    cutoff = int(time.time() * 1000) - _binance_phase1_lookback_ms(lookback_n)
+    candles = [c for c in source_candles if int(c.get("open_time") or 0) >= cutoff]
+    if not candles:
+        return False
+    analysis = _binance_phase1_analyze_candles(candles, tf_ms)
+    payload = _binance_phase1_base_payload({
+        "symbol": symbol_n,
+        "timeframe": tf_n,
+        "lookback": lookback_n,
+        "source": "BINANCE_PUBLIC_REST_CACHE_DERIVED_FROM_1Y_WARMUP",
+        "cache_hit": True,
+        "disk_cache_hit": bool(one_year_payload.get("disk_cache_hit")),
+        "disk_cache_stale": bool(one_year_payload.get("disk_cache_stale")),
+        "derived_from_1Y_cache": True,
+        "warmup_seeded": True,
+        "closed_candle_only": True,
+        "current_candle_visual_only": True,
+        "lookahead_bias_forbidden": True,
+        "candles": candles,
+        "candle_count": len(candles),
+        "data_health": analysis,
+    })
+    BINANCE_PHASE1_PUBLIC_CACHE[cache_key] = {"cached_ts": now_sec, "payload": payload}
+    return True
+
+
+def _binance_phase1_disk_cache_warmup_worker() -> None:
+    started = time.time()
+    with BINANCE_PHASE1_DISK_CACHE_WARMUP_LOCK:
+        BINANCE_PHASE1_DISK_CACHE_WARMUP_STATE.update({
+            "status": "RUNNING",
+            "started_utc": _binance_backtest_now_utc(),
+            "completed_utc": None,
+        })
+    targets = _binance_phase1_disk_cache_warmup_targets()
+    now_sec = time.time()
+    loaded = 0
+    derived = 0
+    skipped = 0
+    for cache_key in targets:
+        if cache_key[2] != "1Y":
+            continue
+        if _binance_phase1_seed_public_cache_from_disk(cache_key, now_sec):
+            loaded += 1
+        else:
+            skipped += 1
+    for cache_key in targets:
+        if cache_key[2] != "1W":
+            continue
+        symbol_n, tf_n, lookback_n = cache_key
+        if _binance_phase1_seed_public_cache_from_disk(cache_key, now_sec):
+            loaded += 1
+        elif _binance_phase1_seed_derived_lookback_from_1y(symbol_n, tf_n, lookback_n, now_sec):
+            derived += 1
+        else:
+            skipped += 1
+    elapsed_ms = round((time.time() - started) * 1000.0, 3)
+    with BINANCE_PHASE1_DISK_CACHE_WARMUP_LOCK:
+        BINANCE_PHASE1_DISK_CACHE_WARMUP_STATE.update({
+            "status": "READY",
+            "completed_utc": _binance_backtest_now_utc(),
+            "loaded_from_disk": loaded,
+            "derived_from_1y": derived,
+            "skipped_missing": skipped,
+            "target_count": len(targets),
+            "memory_cache_entry_count": len(BINANCE_PHASE1_PUBLIC_CACHE),
+            "elapsed_ms": elapsed_ms,
+        })
+
+
+def _binance_phase1_start_disk_cache_warmup() -> str:
+    global BINANCE_PHASE1_DISK_CACHE_WARMUP_STARTED
+    with BINANCE_PHASE1_DISK_CACHE_WARMUP_LOCK:
+        if BINANCE_PHASE1_DISK_CACHE_WARMUP_STARTED:
+            return str(BINANCE_PHASE1_DISK_CACHE_WARMUP_STATE.get("status") or "ALREADY_STARTED")
+        BINANCE_PHASE1_DISK_CACHE_WARMUP_STARTED = True
+    thread = threading.Thread(
+        target=_binance_phase1_disk_cache_warmup_worker,
+        name="binance_disk_cache_warmup",
+        daemon=True,
+    )
+    thread.start()
+    return "WARMUP_STARTED"
 
 
 def _binance_backtest_long_horizon_wait_reason(symbol: str, tf: str, lookback: str) -> str:
@@ -57445,12 +57583,14 @@ def register_routes() -> None:
 def serve_forever(host: str = HOST, port: int = PORT) -> None:
     register_routes()
     ensure_app_state_shape()
+    warmup_status = _binance_phase1_start_disk_cache_warmup()
     server = ThreadingHTTPServer((host, port), CanonicalHandler)
     print(json.dumps({
         "ok": True,
         "msg": "server_start",
         "host": host,
         "port": port,
+        "disk_cache_warmup": warmup_status,
         "version": APP_VERSION,
         "build": APP_BUILD,
         "engine_signature": ENGINE_SIGNATURE,
