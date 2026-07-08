@@ -11,10 +11,15 @@ env/
 cache/
 cache_manifests/
 data/cache/
+.binance_readonly_cache/
 *.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.sqlite3-*
 *.db
 logs/
 runtime_status/
+__pycache__/
 
 # Secrets
 .env
