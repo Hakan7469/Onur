@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+.venv/
+venv/
+env/
+
+# Runtime / cache (never commit)
+cache/
+cache_manifests/
+data/cache/
+*.sqlite3
+*.db
+logs/
+runtime_status/
+
+# Secrets
+.env
+.env.*
+*credentials*
+*secret*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Large transfer artifacts
+codex_notes/
+source_uploads/
+audit_screenshots/
+snapshots/
