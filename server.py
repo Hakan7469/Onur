@@ -17,6 +17,7 @@ Design goals:
 from __future__ import annotations
 
 import calendar
+import gzip
 import json
 import hashlib
 import hmac
@@ -27607,7 +27608,7 @@ def route_binance_research_strategy_suite(qs: Dict[str, Any]) -> Dict[str, Any]:
     portfolio_true_allocation_model = _strategy_suite_portfolio_true_allocation_audit(main_report_candidate)
     score_values = [_strategy_suite_numeric(r.get("score"), 0.0) for r in best_by_family]
     research_suite_score = round(sum(score_values) / len(score_values), 4) if score_values else 0.0
-    matrix_payload_compaction = scope in ("matrix", "full_matrix")
+    matrix_payload_compaction = scope in ("matrix", "full_matrix", "main_report", "max")
     payload_results = [_strategy_suite_matrix_payload_row(r) for r in results] if matrix_payload_compaction else results
     payload_scorecard = [_strategy_suite_matrix_payload_row(r) for r in best_by_family] if matrix_payload_compaction else best_by_family
     payload_best_overall = _strategy_suite_matrix_payload_row(best_overall) if matrix_payload_compaction and best_overall else best_overall
@@ -57253,6 +57254,22 @@ class CanonicalHandler(BaseHTTPRequestHandler):
         sys.stdout.write("%s - - [%s] %s\n" % (self.address_string(), self.log_date_time_string(), fmt % args))
 
     def _send_bytes(self, code: int, content_type: str, body: bytes) -> None:
+        accept_encoding = (self.headers.get("Accept-Encoding") or "").lower()
+        if "gzip" in accept_encoding and len(body) > 1024:
+            compressed = None
+            try:
+                compressed = gzip.compress(body, compresslevel=6)
+            except Exception:
+                compressed = None
+            if compressed is not None and len(compressed) < len(body):
+                self.send_response(code)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
+                self.send_header("Content-Length", str(len(compressed)))
+                self.end_headers()
+                self.wfile.write(compressed)
+                return
         self.send_response(code)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
