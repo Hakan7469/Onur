@@ -23717,7 +23717,7 @@ def _binance_backtest_edge_score_py(summary: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _binance_backtest_result(symbol: str, tf: str, lookback: str) -> Dict[str, Any]:
+def _binance_backtest_result(symbol: str, tf: str, lookback: str, market: Dict[str, Any] | None = None) -> Dict[str, Any]:
     symbol_n, tf_n, lookback_n = _binance_backtest_cache_key(symbol, tf, lookback)
     cache_key = (symbol_n, tf_n, lookback_n)
     now_sec = time.time()
@@ -23726,7 +23726,10 @@ def _binance_backtest_result(symbol: str, tf: str, lookback: str) -> Dict[str, A
         result = dict(cached.get("payload") or {})
         result["backtest_cache_hit"] = True
         return result
-    market = _binance_phase1_fetch_public_klines(symbol_n, tf_n, lookback_n)
+    if market is None:
+        market = _binance_phase1_fetch_public_klines(symbol_n, tf_n, lookback_n)
+    else:
+        market = dict(market)
     candles = list(market.get("candles") or [])
     health = _binance_backtest_candle_health(market)
     if not market.get("ok", True):
@@ -27414,8 +27417,17 @@ def _strategy_suite_trade_stats(trades: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def _strategy_suite_evaluate_native_family(symbol: str, tf: str, lookback: str, family: str) -> Dict[str, Any]:
-    market = _binance_phase1_fetch_public_klines(symbol, tf, lookback)
+def _strategy_suite_evaluate_native_family(
+    symbol: str,
+    tf: str,
+    lookback: str,
+    family: str,
+    market: Dict[str, Any] | None = None,
+) -> Dict[str, Any]:
+    if market is None:
+        market = _binance_phase1_fetch_public_klines(symbol, tf, lookback)
+    else:
+        market = dict(market)
     candles = list(market.get("candles") or [])
     close = [float(c.get("close") or 0.0) for c in candles if c.get("close") is not None]
     if not market.get("ok", True) or len(close) < 120:
@@ -27526,8 +27538,13 @@ def _strategy_suite_evaluate_native_family(symbol: str, tf: str, lookback: str, 
     return row
 
 
-def _strategy_suite_evaluate_legacy_family(symbol: str, tf: str, lookback: str) -> Dict[str, Any]:
-    result = _binance_backtest_result(symbol, tf, lookback)
+def _strategy_suite_evaluate_legacy_family(
+    symbol: str,
+    tf: str,
+    lookback: str,
+    market: Dict[str, Any] | None = None,
+) -> Dict[str, Any]:
+    result = _binance_backtest_result(symbol, tf, lookback, market=market)
     summary = dict(result.get("summary") or {})
     data_health = dict(result.get("data_health") or {})
     metrics = {
@@ -27660,6 +27677,7 @@ def route_binance_research_strategy_suite(qs: Dict[str, Any]) -> Dict[str, Any]:
         return enrich_meta(result)
     results: List[Dict[str, Any]] = []
     skipped: List[Dict[str, Any]] = []
+    market_cache: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
     if symbol not in BINANCE_PHASE1_RESEARCH_SYMBOLS:
         skipped.append({"symbol": symbol, "reason": "PHASE1_PUBLIC_REST_SYMBOL_NOT_WHITELISTED"})
     for tf in timeframes:
@@ -27680,13 +27698,17 @@ def route_binance_research_strategy_suite(qs: Dict[str, Any]) -> Dict[str, Any]:
         for lookback in tf_lookbacks:
             if symbol not in BINANCE_PHASE1_RESEARCH_SYMBOLS:
                 continue
+            market_key = (symbol, tf, lookback)
+            if market_key not in market_cache:
+                market_cache[market_key] = _binance_phase1_fetch_public_klines(symbol, tf, lookback)
+            shared_market = market_cache[market_key]
             families = ("tri_fusion_best",) if (higher_tf_retest or tri_fusion_only) else BINANCE_STRATEGY_SUITE_FAMILIES
             for family in families:
                 try:
                     if family == "legacy_raw_dual_sma_v1":
-                        row = _strategy_suite_evaluate_legacy_family(symbol, tf, lookback)
+                        row = _strategy_suite_evaluate_legacy_family(symbol, tf, lookback, market=shared_market)
                     else:
-                        row = _strategy_suite_evaluate_native_family(symbol, tf, lookback, family)
+                        row = _strategy_suite_evaluate_native_family(symbol, tf, lookback, family, market=shared_market)
                     results.append(row)
                 except Exception as exc:
                     results.append({
