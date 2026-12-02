@@ -224,3 +224,23 @@ CREATE TABLE IF NOT EXISTS valuation_latest (
 
 CREATE INDEX IF NOT EXISTS idx_valuation_quality ON valuation_latest (quality_score);
 CREATE INDEX IF NOT EXISTS idx_valuation_mos ON valuation_latest (mos_graham);
+
+-- Faz 5: per-ticker decision. Not an order. Quality and MOS stay separate inputs.
+CREATE TABLE IF NOT EXISTS decision_latest (
+    ticker           TEXT PRIMARY KEY,
+    family           TEXT,
+    action           TEXT NOT NULL
+                     CHECK (action IN ('AL','BEKLE','SAT','İZLE','REDDET')),
+    if_held          TEXT NOT NULL,
+    if_not_held      TEXT NOT NULL,
+    rule_id          TEXT NOT NULL,
+    quality_score    REAL,
+    mos_graham       REAL,
+    earnings_yield   REAL,
+    pe               REAL,
+    reason_tr        TEXT NOT NULL,
+    flags_json       TEXT NOT NULL,
+    computed_at      TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_decision_action ON decision_latest (action);

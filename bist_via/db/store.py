@@ -31,7 +31,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-        ("schema_version", "4"),
+        ("schema_version", "5"),
     )
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
@@ -43,7 +43,11 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     )
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-        ("decision_engine", "false"),
+        ("decision_engine", "true"),
+    )
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+        ("auto_orders", "false"),
     )
     conn.commit()
 
@@ -295,6 +299,27 @@ def replace_valuation(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) 
     return n
 
 
+def replace_decisions(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) -> int:
+    n = 0
+    for row in rows:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO decision_latest (
+                ticker, family, action, if_held, if_not_held, rule_id,
+                quality_score, mos_graham, earnings_yield, pe,
+                reason_tr, flags_json, computed_at
+            ) VALUES (
+                :ticker, :family, :action, :if_held, :if_not_held, :rule_id,
+                :quality_score, :mos_graham, :earnings_yield, :pe,
+                :reason_tr, :flags_json, :computed_at
+            )
+            """,
+            row,
+        )
+        n += 1
+    return n
+
+
 def summary(conn: sqlite3.Connection) -> dict[str, Any]:
     def count(sql: str, args: tuple = ()) -> int:
         return int(conn.execute(sql, args).fetchone()[0])
@@ -332,6 +357,11 @@ def summary(conn: sqlite3.Connection) -> dict[str, Any]:
         "valuation_rows": count("SELECT COUNT(*) FROM valuation_latest")
         if conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='valuation_latest'"
+        ).fetchone()
+        else 0,
+        "decision_rows": count("SELECT COUNT(*) FROM decision_latest")
+        if conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='decision_latest'"
         ).fetchone()
         else 0,
     }

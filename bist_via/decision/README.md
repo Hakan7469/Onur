@@ -1,5 +1,15 @@
 # decision/
 
-Faz 5. Kullanıcıya AL / BEKLE / SAT / İZLE / REDDET sonra bağlanır.
+Faz 5: hisse başı **AL / BEKLE / SAT / İZLE / REDDET**.
 
-Faz 4 kalite ve MOS üretir; bu klasör henüz karar yazmaz. Emir yok.
+- Kalite skoru ve MOS ayrı eşik; ortalamaları alınmaz.
+- SAT (A2): alım yapılmasın; elde varsa sat.
+- Nihai karar kullanıcıda. Emir yok.
+- Eksik veri AL üretmez (İZLE/REDDET).
+
+```bash
+.venv/bin/python scripts/decide.py
+.venv/bin/python scripts/decide.py --test
+```
+
+Çıktı: `reporting/karar.md`, `reporting/karar.html` (yazdır → PDF).

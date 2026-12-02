@@ -1,21 +1,21 @@
-# BIST-VIA (Faz 4)
+# BIST-VIA (Faz 5)
 
 Kişisel BIST 100 değer-yatırımı araştırma iskeleti. Onur trading kokpitine bağlı değil.
 
 **Kullanım:** yalnızca bu bilgisayarda, kişisel analiz. Ticari ürün, barındırılan servis veya veri yeniden dağıtımı yok. `.env` ve SQLite bu makinede kalır.
 
-**Faz 4:** Buffett–Graham kalite skoru ve Graham güvenlik marjı **ayrı** tutulur. Birleşik alım skoru yok.
+**Faz 5:** hisse başı AL / BEKLE / SAT / İZLE / REDDET. Kalite ve MOS ayrı eşik. Emir yok.
 
-**Yok:** AL/BEKLE/SAT/İZLE/REDDET, otomatik emir, LLM hesap motoru, tam TMS 29 tablo yeniden yazımı, örnek veriyi gerçek evren gibi gösterme.
+**Yok:** otomatik emir, portföy dağılımı, LLM hesap motoru, tam TMS 29, örnek veriyi gerçek evren gibi gösterme.
 
 ## Kilitler
 
-- Evren: BIST 100 (aylık güncel endeks)
-- Finansallar: as-reported; CPI deflasyonu TMS 29 değildir
+- Evren: BIST 100
 - Kalite skoru ≠ güvenlik marjı
-- Çalışma yeri: bu PC, yerel dosya
-- Faz 1–4: LLM hesap motoru yok
-- Emir: yok
+- SAT: alım yapılmasın; elde varsa sat (A2)
+- Nihai karar: kullanıcı
+- Çalışma yeri: bu PC
+- Faz 1–5: LLM hesap motoru yok
 
 ## Kurulum
 
@@ -28,13 +28,12 @@ cp .env.example .env
 .venv/bin/python scripts/ingest.py faz2 --xu100
 .venv/bin/python scripts/analyze.py
 .venv/bin/python scripts/score.py
+.venv/bin/python scripts/decide.py
 ```
 
-`data/bist_via.db` gitignore’dadır.
+`data/bist_via.db` gitignore’dadır. Karar listesi: `reporting/karar.md`.
 
 ## Raporlar
 
-- Faz 1: `FAZ1_RAPOR.md`
-- Faz 2: `FAZ2_RAPOR.md`
-- Faz 3: `FAZ3_RAPOR.md`
-- Faz 4: `FAZ4_RAPOR.md`
+- Faz 1–4: `FAZ1_RAPOR.md` … `FAZ4_RAPOR.md`
+- Faz 5: `FAZ5_RAPOR.md`
