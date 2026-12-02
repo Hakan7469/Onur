@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>BIST-VIA</title>
+<style>
+:root {
+  --ink: #1c1917;
+  --muted: #6b6258;
+  --paper: #f3eee4;
+  --card: #fbf7ef;
+  --line: #d8cfc0;
+  --head: #241f1c;
+  --gold: #b0894a;
+  --al: #2f6b48;
+  --al-bg: #dceee3;
+  --bekle: #8a6a2f;
+  --bekle-bg: #f4e6c4;
+  --sat: #9b2c2c;
+  --sat-bg: #f3d6d4;
+  --izle: #2c5f86;
+  --izle-bg: #d7e6f2;
+  --reddet: #57534e;
+  --reddet-bg: #e7e4de;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 15px/1.45 "Segoe UI", Calibri, system-ui, sans-serif; }
+header.app {
+  background: var(--head); color: #f6f0e6; padding: 16px 28px 14px;
+  border-bottom: 3px solid var(--gold);
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+}
+header.app h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: .04em; }
+header.app .tag { color: #d4c4a8; font-size: 13px; margin-top: 4px; }
+header.app time { color: #cbbda6; font-size: 12px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 18px 22px 48px; }
+nav.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+nav.tabs button {
+  background: transparent; border: 1px solid var(--line); color: var(--ink);
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit;
+}
+nav.tabs button.on { background: var(--head); color: #f6f0e6; border-color: var(--head); }
+.banner {
+  background: #efe3c8; border: 1px solid #ddc894; color: #4a3b1f;
+  padding: 10px 14px; border-radius: 8px; margin-bottom: 18px; font-size: 14px;
+}
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px; }
+.kpi {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; cursor: pointer;
+}
+.kpi .n { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi .l { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.kpi.AL { background: var(--al-bg); }
+.kpi.BEKLE { background: var(--bekle-bg); }
+.kpi.SAT { background: var(--sat-bg); }
+.kpi.İZLE { background: var(--izle-bg); }
+.kpi.REDDET { background: var(--reddet-bg); }
+.grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.card h2 { margin: 0 0 12px; font-size: 16px; }
+.pos { display: grid; gap: 10px; }
+.pos article {
+  display: grid; grid-template-columns: 88px 1fr auto; gap: 8px 12px;
+  align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+}
+.pos article:last-child { border-bottom: 0; }
+.ticker { font-weight: 700; letter-spacing: .04em; }
+.sub { color: var(--muted); font-size: 12px; }
+.bar { height: 6px; background: #e6ddd0; border-radius: 99px; overflow: hidden; grid-column: 1 / -1; }
+.bar i { display: block; height: 100%; background: var(--gold); }
+.amt { text-align: right; font-variant-numeric: tabular-nums; }
+.chip {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 650;
+}
+.chip.AL { background: var(--al-bg); color: var(--al); }
+.chip.BEKLE { background: var(--bekle-bg); color: var(--bekle); }
+.chip.SAT { background: var(--sat-bg); color: var(--sat); }
+.chip.İZLE { background: var(--izle-bg); color: var(--izle); }
+.chip.REDDET { background: var(--reddet-bg); color: var(--reddet); }
+.tools { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; align-items: center; }
+input[type=search] {
+  flex: 1; min-width: 180px; padding: 8px 12px; border: 1px solid var(--line);
+  border-radius: 8px; font: inherit; background: #fff;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #fff; }
+tbody tr.on { background: #fff7e6; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.detail {
+  margin-top: 14px; background: #fff; border: 1px solid var(--gold); border-radius: 10px; padding: 14px;
+}
+.detail h3 { margin: 0 0 6px; font-size: 18px; }
+.muted { color: var(--muted); }
+ul.plain { margin: 0; padding-left: 18px; }
+.empty { color: var(--muted); padding: 20px 0; }
+.why { color: var(--muted); font-size: 12px; }
+@media (max-width: 900px) {
+  .kpis, .grid { grid-template-columns: 1fr 1fr; }
+  header.app { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 560px) {
+  .kpis, .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>BIST-VIA</h1>
+    <div class="tag">Kişisel araştırma · bu bilgisayar · otomatik emir yok</div>
+  </div>
+  <time id="when"></time>
+</header>
+<div class="wrap">
+  <p class="banner">Bu ekran sonucu gösterir. Broker’a emir gitmez. Nihai karar sende.
+  SAT = alma; elde varsa sat (A2). 29 AL adayı, 8’li kâğıt portföy değildir.</p>
+  <nav class="tabs" id="tabs">
+    <button data-page="ozet" class="on">Özet</button>
+    <button data-page="portfoy">Portföy</button>
+    <button data-page="kararlar">Kararlar</button>
+    <button data-page="izleme">İzleme</button>
+  </nav>
+  <section class="page" id="ozet"></section>
+  <section class="page" id="portfoy" hidden></section>
+  <section class="page" id="kararlar" hidden></section>
+  <section class="page" id="izleme" hidden></section>
+</div>
+<script id="payload" type="application/json">{"written_at": "2026-12-02T18:42:59.542009+03:00", "counts": {"AL": 29, "BEKLE": 32, "SAT": 14, "İZLE": 12, "REDDET": 13}, "meta": {"capital": 1000000.0, "n": 8, "max_n": 10, "cash_w": 0.15000000000000002, "cash": 150000.00000000003, "style": "balanced"}, "positions": [{"ticker": "ANSGR", "name": "ANADOLU SIGORTA", "family": "sigorta", "weight": 0.10625, "amount": 106250.0, "price": 20.72, "shares": 5127.8957528957535, "quality": 100.0, "mos": 0.6188916698455305, "action": "AL"}, {"ticker": "GWIND", "name": "GALATA WIND ENERJI", "family": "sanayi", "weight": 0.10625, "amount": 106250.0, "price": 17.64, "shares": 6023.242630385487, "quality": 90.0, "mos": 0.5326171153289273, "action": "AL"}, {"ticker": "ISCTR", "name": "IS BANKASI (C)", "family": "banka", "weight": 0.10625, "amount": 106250.0, "price": 11.98, "shares": 8868.948247078464, "quality": 100.0, "mos": 0.6282013090332844, "action": "AL"}, {"ticker": "LMKDC", "name": "LIMAK DOGU ANADOLU", "family": "sanayi", "weight": 0.10625, "amount": 106250.0, "price": 20.52, "shares": 5177.875243664717, "quality": 90.0, "mos": 0.5412504844456357, "action": "AL"}, {"ticker": "OYAKC", "name": "OYAK CIMENTO", "family": "sanayi", "weight": 0.10625, "amount": 106250.0, "price": 18.46, "shares": 5755.687973997833, "quality": 90.0, "mos": 0.3520110572108115, "action": "AL"}, {"ticker": "TRGYO", "name": "TORUNLAR GMYO", "family": "sanayi", "weight": 0.10625, "amount": 106250.0, "price": 81.7, "shares": 1300.4895960832314, "quality": 90.0, "mos": 0.5472132645601062, "action": "AL"}, {"ticker": "TSKB", "name": "T.S.K.B.", "family": "banka", "weight": 0.10625, "amount": 106250.0, "price": 9.3, "shares": 11424.731182795698, "quality": 100.0, "mos": 0.7591756342141507, "action": "AL"}, {"ticker": "TURSG", "name": "TURKIYE SIGORTA", "family": "sigorta", "weight": 0.10625, "amount": 106250.0, "price": 2.76, "shares": 38496.37681159421, "quality": 100.0, "mos": 0.8162224267057092, "action": "AL"}], "skipped": [{"ticker": "AYGAZ", "family": "sanayi", "quality": 80.0, "mos": 0.49522685246394443, "why": "family_cap"}, {"ticker": "BERA", "family": "sanayi", "quality": 70.0, "mos": 0.5014886378725918, "why": "family_cap"}, {"ticker": "BIMAS", "family": "sanayi", "quality": 70.0, "mos": 0.317639231595093, "why": "family_cap"}, {"ticker": "BRYAT", "family": "sanayi", "quality": 77.8, "mos": 0.5563035602854223, "why": "family_cap"}, {"ticker": "DOAS", "family": "sanayi", "quality": 70.0, "mos": 0.7063778412932725, "why": "family_cap"}, {"ticker": "ECILC", "family": "sanayi", "quality": 80.0, "mos": 0.5224736032212303, "why": "family_cap"}, {"ticker": "ECZYT", "family": "sanayi", "quality": 77.8, "mos": 0.48042116591061357, "why": "family_cap"}, {"ticker": "EGGUB", "family": "sanayi", "quality": 80.0, "mos": 0.41643010675842607, "why": "family_cap"}, {"ticker": "ENKAI", "family": "sanayi", "quality": 90.0, "mos": 0.28690148652876896, "why": "family_cap"}, {"ticker": "GLRMK", "family": "sanayi", "quality": 80.0, "mos": 0.27619265020493666, "why": "family_cap"}, {"ticker": "GRSEL", "family": "sanayi", "quality": 90.0, "mos": 0.2738995137777517, "why": "family_cap"}, {"ticker": "ISMEN", "family": "sanayi", "quality": 70.0, "mos": 0.5894680210504667, "why": "family_cap"}, {"ticker": "KATMR", "family": "sanayi", "quality": 80.0, "mos": 0.8137962751202222, "why": "family_cap"}, {"ticker": "MGROS", "family": "sanayi", "quality": 70.0, "mos": 0.4309679028238164, "why": "family_cap"}, {"ticker": "SNGYO", "family": "sanayi", "quality": 80.0, "mos": 0.35447133752734605, "why": "family_cap"}, {"ticker": "AKBNK", "family": "banka", "quality": 100.0, "mos": 0.5026751443027603, "why": "financial_cap"}, {"ticker": "ALBRK", "family": "banka", "quality": 85.7, "mos": 0.7807138401929761, "why": "financial_cap"}, {"ticker": "ANHYT", "family": "sigorta", "quality": 83.3, "mos": 0.12092153943056039, "why": "financial_cap"}, {"ticker": "GARAN", "family": "banka", "quality": 100.0, "mos": 0.4300677855200596, "why": "financial_cap"}, {"ticker": "VAKBN", "family": "banka", "quality": 85.7, "mos": 0.5768332575801576, "why": "financial_cap"}, {"ticker": "YKBNK", "family": "banka", "quality": 100.0, "mos": 0.4682493634552854, "why": "financial_cap"}], "decisions": [{"ticker": "AKBNK", "name": "AKBANK", "action": "AL", "family": "banka", "rule": "A2_financial_quality_and_yield", "quality": 100.0, "mos": 0.5026751443027603, "pe": 5.490936905913825, "ey": 0.18211828275116115, "price": 60.45, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "bank: kalite 100≥70, kazanç verimi 18%≥12%, PE 5.5≤10. Graham sayısı AL tetiklemez."}, {"ticker": "ALBRK", "name": "ALBARAKA TURK", "action": "AL", "family": "banka", "rule": "A2_financial_quality_and_yield", "quality": 85.7, "mos": 0.7807138401929761, "pe": 1.441789603892589, "ey": 0.6935824736842106, "price": 7.6, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "bank: kalite 86≥70, kazanç verimi 69%≥12%, PE 1.4≤10. Graham sayısı AL tetiklemez."}, {"ticker": "ANHYT", "name": "ANADOLU HAYAT EMEK.", "action": "AL", "family": "sigorta", "rule": "A2_financial_quality_and_yield", "quality": 83.3, "mos": 0.12092153943056039, "pe": 6.320506214391757, "ey": 0.15821517550651332, "price": 82.3, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "insurance: kalite 83≥70, kazanç verimi 16%≥12%, PE 6.3≤10. Graham sayısı AL tetiklemez."}, {"ticker": "ANSGR", "name": "ANADOLU SIGORTA", "action": "AL", "family": "sigorta", "rule": "A2_financial_quality_and_yield", "quality": 100.0, "mos": 0.6188916698455305, "pe": 3.254688147448009, "ey": 0.30724909874517375, "price": 20.72, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "insurance: kalite 100≥70, kazanç verimi 31%≥12%, PE 3.3≤10. Graham sayısı AL tetiklemez."}, {"ticker": "AYGAZ", "name": "AYGAZ", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 80.0, "mos": 0.49522685246394443, "pe": 8.93489301287328, "ey": 0.1119207581511287, "price": 252.5, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 80≥70 ve Graham MOS 50%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "BERA", "name": "BERA HOLDING", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 70.0, "mos": 0.5014886378725918, "pe": 31.883817138280385, "ey": 0.03136387326721238, "price": 9.53, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 70≥70 ve Graham MOS 50%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "BIMAS", "name": "BIM MAGAZALAR", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 70.0, "mos": 0.317639231595093, "pe": 9.649043322062214, "ey": 0.10363721735123042, "price": 372.5, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 70≥70 ve Graham MOS 32%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "BRYAT", "name": "BORUSAN YAT. PAZ.", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 77.8, "mos": 0.5563035602854223, "pe": 5.78194999217665, "ey": 0.17295203198800826, "price": 1186.0, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 78≥70 ve Graham MOS 56%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "DOAS", "name": "DOGUS OTOMOTIV", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 70.0, "mos": 0.7063778412932725, "pe": 6.439596199673301, "ey": 0.15528924003817707, "price": 114.3, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 70≥70 ve Graham MOS 71%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "ECILC", "name": "ECZACIBASI ILAC", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 80.0, "mos": 0.5224736032212303, "pe": 12.24481687497502, "ey": 0.08166720745687266, "price": 46.4, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 80≥70 ve Graham MOS 52%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "ECZYT", "name": "ECZACIBASI YATIRIM", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 77.8, "mos": 0.48042116591061357, "pe": 14.34053506052575, "ey": 0.06973240508665778, "price": 139.3, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 78≥70 ve Graham MOS 48%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "EGGUB", "name": "EGE GUBRE", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 80.0, "mos": 0.41643010675842607, "pe": 9.568715525582085, "ey": 0.1045072347826087, "price": 85.1, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 80≥70 ve Graham MOS 42%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "ENKAI", "name": "ENKA INSAAT", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 90.0, "mos": 0.28690148652876896, "pe": 10.8634400189727, "ey": 0.09205187291074719, "price": 81.15, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 90≥70 ve Graham MOS 29%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "GARAN", "name": "GARANTI BANKASI", "action": "AL", "family": "banka", "rule": "A2_financial_quality_and_yield", "quality": 100.0, "mos": 0.4300677855200596, "pe": 5.418760351566828, "ey": 0.1845440534588047, "price": 142.7, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "bank: kalite 100≥70, kazanç verimi 18%≥12%, PE 5.4≤10. Graham sayısı AL tetiklemez."}, {"ticker": "GLRMK", "name": "GULERMAK AGIR SANAYI", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 80.0, "mos": 0.27619265020493666, "pe": 6.9915939027600045, "ey": 0.1430289021227677, "price": 115.3, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 80≥70 ve Graham MOS 28%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "GRSEL", "name": "GUR-SEL TURIZM TASIMACILIK", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 90.0, "mos": 0.2738995137777517, "pe": 6.563080232853148, "ey": 0.15236748059154429, "price": 231.1, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 90≥70 ve Graham MOS 27%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "GWIND", "name": "GALATA WIND ENERJI", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 90.0, "mos": 0.5326171153289273, "pe": 9.063264583906976, "ey": 0.11033551881246324, "price": 17.64, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 90≥70 ve Graham MOS 53%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "ISCTR", "name": "IS BANKASI (C)", "action": "AL", "family": "banka", "rule": "A2_financial_quality_and_yield", "quality": 100.0, "mos": 0.6282013090332844, "pe": 4.440940129986003, "ey": 0.22517754590921535, "price": 11.98, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "bank: kalite 100≥70, kazanç verimi 23%≥12%, PE 4.4≤10. Graham sayısı AL tetiklemez."}, {"ticker": "ISMEN", "name": "IS Y. MEN. DEG.", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 70.0, "mos": 0.5894680210504667, "pe": 4.0611692350805475, "ey": 0.24623450590582602, "price": 25.06, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 70≥70 ve Graham MOS 59%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "KATMR", "name": "KATMERCILER EKIPMAN", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 80.0, "mos": 0.8137962751202222, "pe": 3.1918180068242097, "ey": 0.31330107100779797, "price": 1.22, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 80≥70 ve Graham MOS 81%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "LMKDC", "name": "LIMAK DOGU ANADOLU", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 90.0, "mos": 0.5412504844456357, "pe": 4.2101586132697735, "ey": 0.23752074253168362, "price": 20.52, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 90≥70 ve Graham MOS 54%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "MGROS", "name": "MIGROS TICARET", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 70.0, "mos": 0.4309679028238164, "pe": 9.435811963575388, "ey": 0.10597922085139592, "price": 419.0, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 70≥70 ve Graham MOS 43%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "OYAKC", "name": "OYAK CIMENTO", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 90.0, "mos": 0.3520110572108115, "pe": 8.238421816092684, "ey": 0.12138247134258534, "price": 18.46, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 90≥70 ve Graham MOS 35%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "SNGYO", "name": "SINPAS GMYO", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 80.0, "mos": 0.35447133752734605, "pe": 61.65368523671749, "ey": 0.016219630605381168, "price": 2.23, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 80≥70 ve Graham MOS 35%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "TRGYO", "name": "TORUNLAR GMYO", "action": "AL", "family": "sanayi", "rule": "A1_industrial_quality_and_mos", "quality": 90.0, "mos": 0.5472132645601062, "pe": 9.193879811290277, "ey": 0.10876800877600978, "price": 81.7, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "Sanayi: kalite 90≥70 ve Graham MOS 55%≥25%. İki eşik ayrı geçti; birleşik skor yok."}, {"ticker": "TSKB", "name": "T.S.K.B.", "action": "AL", "family": "banka", "rule": "A2_financial_quality_and_yield", "quality": 100.0, "mos": 0.7591756342141507, "pe": 2.2876634934852986, "ey": 0.4371272273425499, "price": 9.3, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "bank: kalite 100≥70, kazanç verimi 44%≥12%, PE 2.3≤10. Graham sayısı AL tetiklemez."}, {"ticker": "TURSG", "name": "TURKIYE SIGORTA", "action": "AL", "family": "sigorta", "rule": "A2_financial_quality_and_yield", "quality": 100.0, "mos": 0.8162224267057092, "pe": 1.4208484426034969, "ey": 0.7038048323913044, "price": 2.76, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "insurance: kalite 100≥70, kazanç verimi 70%≥12%, PE 1.4≤10. Graham sayısı AL tetiklemez."}, {"ticker": "VAKBN", "name": "VAKIFLAR BANKASI", "action": "AL", "family": "banka", "rule": "A2_financial_quality_and_yield", "quality": 85.7, "mos": 0.5768332575801576, "pe": 4.30608142387717, "ey": 0.2322297006403576, "price": 30.42, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "bank: kalite 86≥70, kazanç verimi 23%≥12%, PE 4.3≤10. Graham sayısı AL tetiklemez."}, {"ticker": "YKBNK", "name": "YAPI VE KREDI BANK.", "action": "AL", "family": "banka", "rule": "A2_financial_quality_and_yield", "quality": 100.0, "mos": 0.4682493634552854, "pe": 5.876502514506695, "ey": 0.17016924565783925, "price": 32.76, "year": 2025, "held": "Elde varsa tut; ek alım kullanıcı onayıyla.", "not_held": "Elde yoksa alım adayı (kullanıcı onayı). Otomatik emir yok.", "reason": "bank: kalite 100≥70, kazanç verimi 17%≥12%, PE 5.9≤10. Graham sayısı AL tetiklemez."}, {"ticker": "AEFES", "name": "ANADOLU EFES", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.5129202372652797, "pe": 8.045460979063398, "ey": 0.1242936859183442, "price": 15.13, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 51%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "AGHOL", "name": "ANADOLU GRUBU HOLDING", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.4070560380074487, "pe": 18.98064830619759, "ey": 0.05268523940109456, "price": 24.28, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 41%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "AKFYE", "name": "AKFEN YEN. ENERJI", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 50.0, "mos": 0.9481952775048024, "pe": 1.313551530681942, "ey": 0.7612948381863945, "price": 2.66, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 50, MOS 95%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "AKSA", "name": "AKSA", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 40.0, "mos": 0.3937286853295677, "pe": 8.208679506174645, "ey": 0.12182227351522136, "price": 10.55, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 40, MOS 39%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "AKSEN", "name": "AKSA ENERJI", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 40.0, "mos": 0.13213528083718715, "pe": 16.623882971354607, "ey": 0.06015441769670461, "price": 61.55, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 40, MOS 13%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "CCOLA", "name": "COCA COLA ICECEK", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": -0.19610473836223788, "pe": 13.171208913052514, "ey": 0.07592317505563302, "price": 82.35, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS -20%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "CIMSA", "name": "CIMSA", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.3868249605134039, "pe": 9.518381536005643, "ey": 0.10505987769215297, "price": 38.82, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 39%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "CWENE", "name": "CW ENERJI", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 50.0, "mos": 0.34011952525550565, "pe": 7.854966648192086, "ey": 0.1273079880269335, "price": 20.06, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 50, MOS 34%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "DOHOL", "name": "DOGAN HOLDING", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 40.0, "mos": 0.442801153283887, "pe": 18.064276045967578, "ey": 0.05535787858064904, "price": 15.38, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 40, MOS 44%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "EKGYO", "name": "EMLAK KONUT GMYO", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 50.0, "mos": 0.5930164619261798, "pe": 10.080449921727988, "ey": 0.09920192131945835, "price": 15.78, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 50, MOS 59%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "EUREN", "name": "EUROPEN ENDUSTRI", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.7271245588778037, "pe": 4.529727434051541, "ey": 0.2207638350340136, "price": 2.24, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 73%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "FROTO", "name": "FORD OTOSAN", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.4381712943081315, "pe": 5.709990565388451, "ey": 0.17513163788073088, "price": 68.75, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 44%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "HALKB", "name": "T. HALK BANKASI", "action": "BEKLE", "family": "banka", "rule": "B1_wait", "quality": 85.7, "mos": 0.258839763409129, "pe": 9.973158796958248, "ey": 0.10026913441957766, "price": 37.66, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 86, MOS 26%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "ISDMR", "name": "ISKENDERUN DEMIR CELIK", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.20418019983024221, "pe": 18.54928505846213, "ey": 0.05391043357457073, "price": 48.6, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 20%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "KARSN", "name": "KARSAN OTOMOTIV", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 40.0, "mos": 0.0680444829294971, "pe": 28.094562497526567, "ey": 0.0355940762589928, "price": 6.95, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 40, MOS 7%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "KCHOL", "name": "KOC HOLDING", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 50.0, "mos": 0.32607087679092345, "pe": 17.73742286832124, "ey": 0.056377975956472474, "price": 191.3, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 50, MOS 33%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "MAVI", "name": "MAVI GIYIM", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 80.0, "mos": 0.18589564282147195, "pe": 9.50223882598623, "ey": 0.10523835680337267, "price": 31.36, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 80, MOS 19%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "MPARK", "name": "MLP SAGLIK", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 70.0, "mos": 0.015660384362072486, "pe": 11.710993352234267, "ey": 0.08538985292901873, "price": 422.0, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 70, MOS 2%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "ODAS", "name": "ODAS ELEKTRIK", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 50.0, "mos": 0.648427424921577, "pe": 9.619212437503233, "ey": 0.10395861475116361, "price": 3.99, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 50, MOS 65%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "PGSUS", "name": "PEGASUS", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 40.0, "mos": 0.6824940985585619, "pe": 4.390457805634632, "ey": 0.22776668043970685, "price": 150.1, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 40, MOS 68%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "RGYAS", "name": "RONESANS GAYRIMENKUL YAT.", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 40.0, "mos": 0.8134080284044506, "pe": 2.527613070390504, "ey": 0.39563017445763754, "price": 154.8, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 40, MOS 81%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "RYSAS", "name": "REYSAS LOJISTIK", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 50.0, "mos": 0.061379998967697275, "pe": 12.901003921726229, "ey": 0.07751334749351771, "price": 23.14, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 50, MOS 6%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "SISE", "name": "SISE CAM", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.6621034540218195, "pe": 7.942741963922807, "ey": 0.12590110626055315, "price": 31.84, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 66%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "TCELL", "name": "TURKCELL", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 50.0, "mos": 0.5105096128534935, "pe": 8.911660021958618, "ey": 0.11221253925037174, "price": 88.65, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 50, MOS 51%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "THYAO", "name": "TURK HAVA YOLLARI", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.7734278241731263, "pe": 2.983915345548542, "ey": 0.3351301508911162, "price": 317.75, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 77%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "TOASO", "name": "TOFAS OTO. FAB.", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.07728236727093678, "pe": 11.732843219589277, "ey": 0.08523083290931473, "price": 243.7, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 8%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "TRENJ", "name": "TR DOGAL ENERJI", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 70.0, "mos": -0.08213842456211823, "pe": 21.498113568097015, "ey": 0.04651570924269327, "price": 72.6, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 70, MOS -8%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "TRMET", "name": "TR ANADOLU METAL MADENCILIK", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 70.0, "mos": -0.014858113488978537, "pe": 17.06699809243661, "ey": 0.0585926121620157, "price": 106.7, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 70, MOS -1%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "TTKOM", "name": "TURK TELEKOM", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.6087320991398947, "pe": 5.642877486171299, "ey": 0.17721455098939273, "price": 46.06, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 61%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "TUKAS", "name": "TUKAS", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 60.0, "mos": 0.5303148007222349, "pe": 13.00116814239608, "ey": 0.07691616545893719, "price": 1.84, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 60, MOS 53%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "TUPRS", "name": "TUPRAS", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 80.0, "mos": -0.10933924177614088, "pe": 18.479233056360616, "ey": 0.05411479994597484, "price": 352.0, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 80, MOS -11%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "ULKER", "name": "ULKER BISKUVI", "action": "BEKLE", "family": "sanayi", "rule": "B1_wait", "quality": 50.0, "mos": 0.7269413634843886, "pe": 3.860417715295575, "ey": 0.25903932521028605, "price": 63.35, "year": 2025, "held": "Elde varsa tut; fiyat veya kalite değişene kadar ekleme.", "not_held": "Elde yoksa alma; beklenen fiyat/kalite yok.", "reason": "Kalite 50, MOS 73%. AL eşikleri birlikte yok; SAT kadar pahalı değil. Bekle."}, {"ticker": "AKCNS", "name": "AKCANSA", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 70.0, "mos": -0.26533797530142833, "pe": 35.24455745174455, "ey": 0.02837317510282716, "price": 166.2, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -27% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "ALTNY", "name": "ALTINAY SAVUNMA", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 50.0, "mos": -1.040843042880212, "pe": 51.48287741266864, "ey": 0.01942393374760994, "price": 10.46, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -104% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "ASELS", "name": "ASELSAN", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 70.0, "mos": -1.9867579652703469, "pe": 40.96753785101463, "ey": 0.02440957041735505, "price": 334.5, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -199% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "ASTOR", "name": "ASTOR ENERJI", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 90.0, "mos": -0.7077083843263172, "pe": 16.87449161295613, "ey": 0.059261044595394274, "price": 161.2, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -71% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "BRSAN", "name": "BORUSAN BORU SANAYI", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 50.0, "mos": -1.3583065111068962, "pe": 60.93647059898424, "ey": 0.01641053362904594, "price": 679.5, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -136% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "CVKMD", "name": "CVK MADEN", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 70.0, "mos": -1.4938170597057125, "pe": 93.81183634610474, "ey": 0.010659635702158624, "price": 11.78, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -149% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "ENJSA", "name": "ENERJISA ENERJI", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 40.0, "mos": -0.25500890191959036, "pe": 32.713858294590274, "ey": 0.030568084968606867, "price": 109.2, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -26% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "EREGL", "name": "EREGLI DEMIR CELIK", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 40.0, "mos": -1.9774562578141484, "pe": 334.89624639869055, "ey": 0.002985999427445091, "price": 30.44, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -198% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "GUBRF", "name": "GUBRE FABRIK.", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 50.0, "mos": -0.29541499255697706, "pe": 14.603376351875209, "ey": 0.06847731482805966, "price": 286.75, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -30% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "KCAER", "name": "KOCAER CELIK", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 60.0, "mos": -0.3824320746147318, "pe": 33.412105537093666, "ey": 0.029929272158254545, "price": 10.27, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -38% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "TAVHL", "name": "TAV HAVALIMANLARI", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 50.0, "mos": -0.24700599900009426, "pe": 31.44415231598896, "ey": 0.03180241559545914, "price": 303.0, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -25% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "TCKRC", "name": "KIRAC GALVANIZ", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 100.0, "mos": -0.32836031614185895, "pe": 12.946072139663235, "ey": 0.07724350592302608, "price": 115.7, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -33% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "TRALT", "name": "TURK ALTIN ISLETMELERI", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 70.0, "mos": -0.4477569862558317, "pe": 22.16853112246229, "ey": 0.04510898780238754, "price": 35.32, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -45% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "TTRAK", "name": "TURK TRAKTOR", "action": "SAT", "family": "sanayi", "rule": "S1_price_above_value", "quality": 60.0, "mos": -0.9125677402188377, "pe": 54.99779978292625, "ey": 0.018182545555403187, "price": 310.75, "year": 2025, "held": "Elde varsa sat (A2). Emir yok — kullanıcı uygular.", "not_held": "Elde yoksa alma (A2: alım yapılmasın).", "reason": "MOS -91% ≤ -20%. Alım yapılmasın; elde varsa sat (A2)."}, {"ticker": "ALARK", "name": "ALARKO HOLDING", "action": "İZLE", "family": "sanayi", "rule": "I4_mos_missing", "quality": 40.0, "mos": null, "pe": null, "ey": null, "price": 109.4, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "EPS/Graham MOS yok. Fiyatsız kalite AL üretmez."}, {"ticker": "BINHO", "name": "1000 YATIRIMLAR HOL.", "action": "İZLE", "family": "sanayi", "rule": "I1_short_history", "quality": 22.2, "mos": 0.8135434728740041, "pe": 2.690879109671898, "ey": 0.37162576215545085, "price": 3.79, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "5 yıldan kısa tarih. Eksik seri fırsat diye sunulmaz."}, {"ticker": "BTCIM", "name": "BATICIM BATI ANADOLU", "action": "İZLE", "family": "sanayi", "rule": "I4_mos_missing", "quality": 50.0, "mos": null, "pe": null, "ey": null, "price": 1.61, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "EPS/Graham MOS yok. Fiyatsız kalite AL üretmez."}, {"ticker": "CANTE", "name": "CAN2 TERMIK", "action": "İZLE", "family": "sanayi", "rule": "I4_mos_missing", "quality": 70.0, "mos": null, "pe": null, "ey": null, "price": 0.88, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "EPS/Graham MOS yok. Fiyatsız kalite AL üretmez."}, {"ticker": "EGEEN", "name": "EGE ENDUSTRI", "action": "İZLE", "family": "sanayi", "rule": "I4_mos_missing", "quality": 70.0, "mos": null, "pe": null, "ey": null, "price": 4370.0, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "EPS/Graham MOS yok. Fiyatsız kalite AL üretmez."}, {"ticker": "GLYHO", "name": "GLOBAL YAT. HOLDING", "action": "İZLE", "family": "sanayi", "rule": "I3_low_quality_wide_mos", "quality": 30.0, "mos": 0.42950274101450786, "pe": 4.521850757245608, "ey": 0.22114838673028858, "price": 14.67, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "Kalite 30 < 40 ama Graham MOS geniş. Değer tuzağı adayı; AL değil."}, {"ticker": "KRDMD", "name": "KARDEMIR (D)", "action": "İZLE", "family": "sanayi", "rule": "I4_mos_missing", "quality": 50.0, "mos": null, "pe": null, "ey": null, "price": 36.9, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "EPS/Graham MOS yok. Fiyatsız kalite AL üretmez."}, {"ticker": "OBAMS", "name": "OBA MAKARNACILIK", "action": "İZLE", "family": "sanayi", "rule": "I4_mos_missing", "quality": 70.0, "mos": null, "pe": null, "ey": null, "price": 3.09, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "EPS/Graham MOS yok. Fiyatsız kalite AL üretmez."}, {"ticker": "OTKAR", "name": "OTOKAR", "action": "İZLE", "family": "sanayi", "rule": "I4_mos_missing", "quality": 40.0, "mos": null, "pe": null, "ey": null, "price": 305.0, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "EPS/Graham MOS yok. Fiyatsız kalite AL üretmez."}, {"ticker": "PAHOL", "name": "PASIFIK HOLDING", "action": "İZLE", "family": "sanayi", "rule": "I1_short_history", "quality": 60.0, "mos": 0.8162979904640045, "pe": 2.5720755891735605, "ey": 0.3887910620547945, "price": 0.73, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "5 yıldan kısa tarih. Eksik seri fırsat diye sunulmaz."}, {"ticker": "SOKM", "name": "SOK MARKETLER TICARET", "action": "İZLE", "family": "sanayi", "rule": "I4_mos_missing", "quality": 50.0, "mos": null, "pe": null, "ey": null, "price": 36.68, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "EPS/Graham MOS yok. Fiyatsız kalite AL üretmez."}, {"ticker": "TKFEN", "name": "TEKFEN HOLDING", "action": "İZLE", "family": "sanayi", "rule": "I4_mos_missing", "quality": 40.0, "mos": null, "pe": null, "ey": null, "price": 190.6, "year": 2025, "held": "Elde varsa pozisyonu büyütme; izle.", "not_held": "Elde yoksa alma; kanıt yetmez, fırsat diye sunulmaz.", "reason": "EPS/Graham MOS yok. Fiyatsız kalite AL üretmez."}, {"ticker": "AHGAZ", "name": "AHLATCI DOGALGAZ", "action": "REDDET", "family": "sanayi", "rule": "R1_negative_equity", "quality": 60.0, "mos": -0.7031481623239858, "pe": 32.96446452773719, "ey": 0.030335696767001114, "price": 45.54, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Özkaynak ≤0 veya son yıllarda pozitif değil. Yatırım tezi yok."}, {"ticker": "ARCLK", "name": "ARCELIK", "action": "REDDET", "family": "sanayi", "rule": "R2_low_quality", "quality": 30.0, "mos": null, "pe": null, "ey": null, "price": 63.1, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Kalite 30 < 40. Düşük kalite MOS ile telafi edilmez."}, {"ticker": "ENERY", "name": "ENERYA ENERJI", "action": "REDDET", "family": "sanayi", "rule": "R1_negative_equity", "quality": 60.0, "mos": -0.45052620244371866, "pe": 22.927443388811856, "ey": 0.04361585297765822, "price": 14.87, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Özkaynak ≤0 veya son yıllarda pozitif değil. Yatırım tezi yok."}, {"ticker": "ENTRA", "name": "IC ENTERRA YEN. ENERJI", "action": "REDDET", "family": "sanayi", "rule": "R1_negative_equity", "quality": 30.0, "mos": null, "pe": null, "ey": null, "price": 4.55, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Özkaynak ≤0 veya son yıllarda pozitif değil. Yatırım tezi yok."}, {"ticker": "FENER", "name": "FENERBAHCE FUTBOL", "action": "REDDET", "family": "sanayi", "rule": "R1_negative_equity", "quality": 33.3, "mos": null, "pe": null, "ey": null, "price": 1.86, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Özkaynak ≤0 veya son yıllarda pozitif değil. Yatırım tezi yok."}, {"ticker": "HEKTS", "name": "HEKTAS", "action": "REDDET", "family": "sanayi", "rule": "R2_low_quality", "quality": 30.0, "mos": null, "pe": null, "ey": null, "price": 1.46, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Kalite 30 < 40. Düşük kalite MOS ile telafi edilmez."}, {"ticker": "KORDS", "name": "KORDSA TEKNIK TEKSTIL", "action": "REDDET", "family": "sanayi", "rule": "R2_low_quality", "quality": 30.0, "mos": null, "pe": null, "ey": null, "price": 2.31, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Kalite 30 < 40. Düşük kalite MOS ile telafi edilmez."}, {"ticker": "PETKM", "name": "PETKIM", "action": "REDDET", "family": "sanayi", "rule": "R2_low_quality", "quality": 20.0, "mos": null, "pe": null, "ey": null, "price": 15.29, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Kalite 20 < 40. Düşük kalite MOS ile telafi edilmez."}, {"ticker": "SAHOL", "name": "SABANCI HOLDING", "action": "REDDET", "family": "sanayi", "rule": "R2_low_quality", "quality": 30.0, "mos": 0.2528406734573297, "pe": 34.58455071678915, "ey": 0.02891464481319827, "price": 77.65, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Kalite 30 < 40. Düşük kalite MOS ile telafi edilmez."}, {"ticker": "SASA", "name": "SASA POLYESTER", "action": "REDDET", "family": "sanayi", "rule": "R2_low_quality", "quality": 20.0, "mos": null, "pe": null, "ey": null, "price": 1.38, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Kalite 20 < 40. Düşük kalite MOS ile telafi edilmez."}, {"ticker": "TABGD", "name": "TAB GIDA", "action": "REDDET", "family": "sanayi", "rule": "R1_negative_equity", "quality": 50.0, "mos": -0.01403264204269542, "pe": 14.005040711292619, "ey": 0.07140286277023634, "price": 175.1, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Özkaynak ≤0 veya son yıllarda pozitif değil. Yatırım tezi yok."}, {"ticker": "VESTL", "name": "VESTEL", "action": "REDDET", "family": "sanayi", "rule": "R2_low_quality", "quality": 30.0, "mos": null, "pe": null, "ey": null, "price": 12.11, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Kalite 30 < 40. Düşük kalite MOS ile telafi edilmez."}, {"ticker": "ZOREN", "name": "ZORLU ENERJI", "action": "REDDET", "family": "sanayi", "rule": "R2_low_quality", "quality": 30.0, "mos": null, "pe": null, "ey": null, "price": 1.26, "year": 2025, "held": "Elde varsa çık; kalite/veri yatırım tezi taşımaz.", "not_held": "Elde yoksa alma.", "reason": "Kalite 30 < 40. Düşük kalite MOS ile telafi edilmez."}], "followup": {"kind": "monthly", "id": 4, "prev": 3, "xu100": 100, "portfolio_n": 8, "note": "Önceki izleme ile fark. Uydurma hareket yok.", "alerts": [], "joined": [], "left": [], "changes": [{"ticker": "ANHYT", "from": "BEKLE", "to": "AL"}], "added": [], "removed": []}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById("payload").textContent);
+const ORDER = ["AL","BEKLE","SAT","İZLE","REDDET"];
+let filter = "Tümü";
+let q = "";
+let selected = null;
+
+function tl(n) {
+  if (n == null || n === "") return "—";
+  return Math.round(Number(n)).toLocaleString("tr-TR") + " TL";
+}
+function pct(n) {
+  if (n == null || n === "") return "—";
+  return "%" + Math.round(Number(n) * 100);
+}
+function num(n, d) {
+  if (n == null || n === "") return "—";
+  return Number(n).toLocaleString("tr-TR", { maximumFractionDigits: d, minimumFractionDigits: d });
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+  }[c]));
+}
+function show(id) {
+  document.querySelectorAll(".page").forEach(p => { p.hidden = p.id !== id; });
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.page === id));
+}
+function kpis(clickable) {
+  return ORDER.map(k => {
+    const n = DATA.counts[k] || 0;
+    const go = clickable ? `data-go="kararlar" data-filter="${k}"` : "";
+    return `<div class="kpi ${k}" ${go}><div class="l">${k}</div><div class="n">${n}</div></div>`;
+  }).join("");
+}
+function posList(limit) {
+  const rows = DATA.positions.slice(0, limit || 99);
+  return `<div class="pos">` + rows.map(p => `
+    <article>
+      <div>
+        <div class="ticker">${esc(p.ticker)}</div>
+        <div class="sub">${esc(p.family)} · ${esc(p.name)}</div>
+      </div>
+      <div class="sub">${esc(num(p.quality,0))} kalite · MOS ${esc(pct(p.mos))}</div>
+      <div class="amt"><strong>${esc(pct(p.weight))}</strong><div class="sub">${esc(tl(p.amount))}</div></div>
+      <div class="bar"><i style="width:${Math.round((p.weight||0)*1000)/10}%"></i></div>
+    </article>`).join("") +
+    `<article>
+      <div class="ticker">NAKİT</div>
+      <div class="sub">tampon</div>
+      <div class="amt"><strong>${esc(pct(DATA.meta.cash_w))}</strong><div class="sub">${esc(tl(DATA.meta.cash))}</div></div>
+      <div class="bar"><i style="width:${Math.round((DATA.meta.cash_w||0)*1000)/10}%"></i></div>
+    </article></div>`;
+}
+function renderOzet() {
+  const m = DATA.meta;
+  document.getElementById("ozet").innerHTML = `
+    <div class="kpis">${kpis(true)}</div>
+    <div class="grid">
+      <div class="card">
+        <h2>Kâğıt portföy · D2 dengeli · örnek ${esc(tl(m.capital))}</h2>
+        ${posList()}
+      </div>
+      <div class="card">
+        <h2>Nasıl okunur</h2>
+        <ul class="plain">
+          <li>Yeşil <span class="chip AL">AL</span> adaydır, emir değildir.</li>
+          <li>Bu 8 isim, 29 AL içinden tavanlarla seçildi.</li>
+          <li>Kalite ve Graham MOS ayrı eşik; tek skora karışmaz.</li>
+          <li>Üstteki kutulara basınca o durumun listesi açılır.</li>
+        </ul>
+      </div>
+    </div>`;
+}
+function renderPortfoy() {
+  const skip = DATA.skipped.map(s => `
+    <tr><td class="ticker">${esc(s.ticker)}</td><td>${esc(s.family)}</td>
+    <td class="num">${esc(num(s.quality,0))}</td><td class="num">${esc(pct(s.mos))}</td>
+    <td>${esc(s.why)}</td></tr>`).join("");
+  document.getElementById("portfoy").innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <h2>${DATA.positions.length} hisse · nakit ${esc(pct(DATA.meta.cash_w))}</h2>
+      ${posList()}
+    </div>
+    <div class="card">
+      <h2>AL olup bu 8’e girmeyenler</h2>
+      <table><thead><tr><th>Hisse</th><th>Aile</th><th>Kalite</th><th>MOS</th><th>Neden</th></tr></thead>
+      <tbody>${skip || `<tr><td colspan="5" class="empty">yok</td></tr>`}</tbody></table>
+    </div>`;
+}
+function rows() {
+  const query = q.trim().toLocaleUpperCase("tr-TR");
+  return DATA.decisions.filter(d => {
+    if (filter !== "Tümü" && d.action !== filter) return false;
+    if (!query) return true;
+    return (d.ticker + " " + d.name + " " + d.family).toLocaleUpperCase("tr-TR").includes(query);
+  });
+}
+function renderKararlar() {
+  const list = rows();
+  const pills = ["Tümü"].concat(ORDER).map(k => {
+    const on = filter === k ? "on" : "";
+    const n = k === "Tümü" ? DATA.decisions.length : (DATA.counts[k] || 0);
+    return `<button class="${on}" data-filter="${k}">${k} ${n}</button>`;
+  }).join("");
+  const body = list.map(d => {
+    const sel = selected === d.ticker ? "on" : "";
+    return `<tr class="${sel}" data-ticker="${esc(d.ticker)}">
+      <td class="ticker">${esc(d.ticker)}</td>
+      <td><span class="chip ${esc(d.action)}">${esc(d.action)}</span></td>
+      <td>${esc(d.family)}</td>
+      <td class="num">${esc(num(d.quality,0))}</td>
+      <td class="num">${esc(pct(d.mos))}</td>
+      <td class="num">${esc(num(d.pe,1))}</td>
+      <td class="why">${esc((d.reason || "").slice(0, 110))}${(d.reason||"").length>110?"…":""}</td>
+    </tr>`;
+  }).join("");
+  const det = DATA.decisions.find(d => d.ticker === selected);
+  const panel = det ? `<div class="detail">
+      <h3>${esc(det.ticker)} <span class="chip ${esc(det.action)}">${esc(det.action)}</span></h3>
+      <div class="muted">${esc(det.name)} · ${esc(det.family)} · kural ${esc(det.rule)} · mali yıl ${esc(det.year || "—")}</div>
+      <p>${esc(det.reason)}</p>
+      <p><strong>Elde varsa:</strong> ${esc(det.held)}<br>
+      <strong>Elde yoksa:</strong> ${esc(det.not_held)}</p>
+    </div>` : `<p class="muted">Bir satıra tıkla — gerekçe burada açılır.</p>`;
+  document.getElementById("kararlar").innerHTML = `
+    <div class="tools">
+      <input id="q" type="search" placeholder="Hisse ara (ör. AKBNK, sigorta)" value="${esc(q)}"/>
+    </div>
+    <nav class="tabs" id="filters">${pills}</nav>
+    <div class="card">
+      <table>
+        <thead><tr><th>Hisse</th><th>Durum</th><th>Aile</th><th>Kalite</th><th>MOS</th><th>F/K</th><th>Gerekçe</th></tr></thead>
+        <tbody id="tbody">${body || `<tr><td colspan="7" class="empty">Eşleşme yok</td></tr>`}</tbody>
+      </table>
+      ${panel}
+    </div>`;
+}
+function li(items) {
+  if (!items || !items.length) return "yok";
+  if (typeof items[0] === "object") {
+    return items.map(i => `${i.ticker} ${i.from}→${i.to}`).join(", ");
+  }
+  return items.join(", ");
+}
+function renderIzleme() {
+  const f = DATA.followup || {};
+  const alerts = (f.alerts || []).map(a => `<li><strong>${esc(a.ticker)}</strong> — ${esc(a.text)}</li>`).join("")
+    || "<li>Portföy adları hâlâ AL ve XU100 içinde.</li>";
+  document.getElementById("izleme").innerHTML = `
+    <div class="card">
+      <h2>Bu ay</h2>
+      <p class="muted">Çalıştırma ${esc(f.kind || "—")} · id ${esc(f.id || "—")} · XU100 ${esc(f.xu100 || "—")}</p>
+      <h2>Uyarılar</h2>
+      <ul class="plain">${alerts}</ul>
+      <h2>Önceki aya göre</h2>
+      <p>${esc(f.note || "")}</p>
+      <ul class="plain">
+        <li>XU100 giren: ${esc(li(f.joined))}</li>
+        <li>XU100 çıkan: ${esc(li(f.left))}</li>
+        <li>Karar değişimi: ${esc(li(f.changes))}</li>
+        <li>Portföye eklenen: ${esc(li(f.added))}</li>
+        <li>Portföyden çıkan: ${esc(li(f.removed))}</li>
+      </ul>
+    </div>`;
+}
+
+document.getElementById("when").textContent = DATA.written_at
+  ? ("Yazım: " + String(DATA.written_at).replace("T", " ").slice(0, 19) + " (Istanbul)")
+  : "";
+renderOzet(); renderPortfoy(); renderKararlar(); renderIzleme();
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) show(b.dataset.page);
+});
+document.body.addEventListener("click", e => {
+  const kpi = e.target.closest(".kpi[data-go]");
+  if (kpi) {
+    filter = kpi.dataset.filter;
+    show("kararlar");
+    renderKararlar();
+    return;
+  }
+  const fb = e.target.closest("#filters button");
+  if (fb) {
+    filter = fb.dataset.filter;
+    renderKararlar();
+    return;
+  }
+  const tr = e.target.closest("#tbody tr[data-ticker]");
+  if (tr) {
+    selected = tr.dataset.ticker;
+    renderKararlar();
+  }
+});
+document.body.addEventListener("input", e => {
+  if (e.target.id === "q") {
+    q = e.target.value;
+    renderKararlar();
+    document.getElementById("q").focus();
+    const el = document.getElementById("q");
+    const end = el.value.length;
+    el.setSelectionRange(end, end);
+  }
+});
+</script>
+</body>
+</html>

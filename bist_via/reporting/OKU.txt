@@ -1,7 +1,8 @@
 BIST-VIA raporları (kişisel, bu PC). Emir yok. Nihai karar sende.
 
-1) BIST-VIA-Rapor.xlsx dosyasına çift tıkla → Excel veya Google Sheets.
-2) Excel yoksa BIST-VIA-Rapor.html dosyasına çift tıkla → Edge/Chrome.
+1) BIST-VIA.html dosyasına çift tıkla → arayüz (Edge/Chrome).
+   veya BIST-VIA-Ac.bat (aynı klasörde).
+2) BIST-VIA-Rapor.xlsx → Excel tablosu.
 
 GitHub sayfasında HTML kaynak kodu görünür; o normal. Dosyayı indirip
 kendi bilgisayarında aç.
