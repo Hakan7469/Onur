@@ -1,1 +1,1 @@
-"""Faz 1: no bulk ingest. Connectivity lives in scripts/connectivity_test.py."""
+"""Faz 2 ingest: live sources → SQLite. No valuation, no TMS 29 rewrite."""

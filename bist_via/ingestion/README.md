@@ -1,8 +1,10 @@
 # ingestion/
 
-Faz 1 has no bulk ingest and no valuation.
+Faz 2: live ingest into SQLite. No valuation, no TMS 29 rewrite, no AL/SAT.
 
-Connectivity probes: `scripts/connectivity_test.py`.
+```bash
+.venv/bin/python scripts/ingest.py faz2           # XU100 list + E2 test five
+.venv/bin/python scripts/ingest.py faz2 --xu100   # financials/prices for current XU100
+```
 
-Planned later (not started): isyatirimhisse, borsapy, KAP, TCMB EVDS adapters
-that write as-reported rows into SQLite.
+Order: BIST CSV universe → KAP enrich → isyatirimhisse financials → borsapy adj prices → KAP disclosures → EVDS (if key).

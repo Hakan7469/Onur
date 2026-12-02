@@ -1,0 +1,250 @@
+"""SQLite helpers. As-reported only; no valuation writes."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Iterable
+
+from config.settings import DB_PATH, SCHEMA_PATH
+
+IST = timezone(timedelta(hours=3), name="Europe/Istanbul")
+
+
+def now_iso() -> str:
+    return datetime.now(IST).isoformat()
+
+
+def connect(db_path: Path | None = None) -> sqlite3.Connection:
+    path = db_path or DB_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, timeout=60)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = WAL")
+    return conn
+
+
+def ensure_schema(conn: sqlite3.Connection) -> None:
+    conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+        ("schema_version", "2"),
+    )
+    conn.commit()
+
+
+def log_run(
+    conn: sqlite3.Connection,
+    source: str,
+    status: str,
+    started_at: str,
+    finished_at: str | None = None,
+    http_status: int | None = None,
+    fields: list | None = None,
+    note: str = "",
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO source_runs
+            (source, started_at, finished_at, status, http_status, fields_json, note)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            source,
+            started_at,
+            finished_at or now_iso(),
+            status,
+            http_status,
+            json.dumps(fields or [], ensure_ascii=False),
+            (note or "")[:2000],
+        ),
+    )
+
+
+def upsert_company(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
+    ticker = (row.get("ticker") or "").upper().strip()
+    if not ticker:
+        return
+    conn.execute(
+        """
+        INSERT INTO companies (
+            ticker, name, isin, kap_member_oid, mkk_member_oid, sector, industry,
+            market, reporting_currency, company_type, website, source, updated_at
+        ) VALUES (
+            :ticker, :name, :isin, :kap_member_oid, :mkk_member_oid, :sector, :industry,
+            :market, :reporting_currency, :company_type, :website, :source, :updated_at
+        )
+        ON CONFLICT(ticker) DO UPDATE SET
+            name = COALESCE(excluded.name, companies.name),
+            isin = COALESCE(excluded.isin, companies.isin),
+            kap_member_oid = COALESCE(excluded.kap_member_oid, companies.kap_member_oid),
+            mkk_member_oid = COALESCE(excluded.mkk_member_oid, companies.mkk_member_oid),
+            sector = COALESCE(excluded.sector, companies.sector),
+            industry = COALESCE(excluded.industry, companies.industry),
+            market = COALESCE(excluded.market, companies.market),
+            reporting_currency = COALESCE(excluded.reporting_currency, companies.reporting_currency),
+            company_type = COALESCE(excluded.company_type, companies.company_type),
+            website = COALESCE(excluded.website, companies.website),
+            source = excluded.source,
+            updated_at = excluded.updated_at
+        """,
+        {
+            "ticker": ticker,
+            "name": row.get("name"),
+            "isin": row.get("isin"),
+            "kap_member_oid": row.get("kap_member_oid"),
+            "mkk_member_oid": row.get("mkk_member_oid"),
+            "sector": row.get("sector"),
+            "industry": row.get("industry"),
+            "market": row.get("market"),
+            "reporting_currency": row.get("reporting_currency") or "TRY",
+            "company_type": row.get("company_type"),
+            "website": row.get("website"),
+            "source": row.get("source") or "unknown",
+            "updated_at": row.get("updated_at") or now_iso(),
+        },
+    )
+
+
+def upsert_constituent(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO index_constituents
+            (index_code, ticker, name, weight, as_of, source)
+        VALUES (:index_code, :ticker, :name, :weight, :as_of, :source)
+        """,
+        row,
+    )
+
+
+def insert_financials(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) -> int:
+    n = 0
+    for row in rows:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO financial_line_items (
+                ticker, statement_type, period_end, period_label, period_type,
+                fiscal_year, fiscal_period, line_code, line_name_tr, line_name_en,
+                value, currency, unit, financial_group, consolidation,
+                tms29_status, source, fetched_at
+            ) VALUES (
+                :ticker, :statement_type, :period_end, :period_label, :period_type,
+                :fiscal_year, :fiscal_period, :line_code, :line_name_tr, :line_name_en,
+                :value, :currency, :unit, :financial_group, :consolidation,
+                'as_reported', :source, :fetched_at
+            )
+            """,
+            row,
+        )
+        n += 1
+    return n
+
+
+def insert_prices(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) -> int:
+    n = 0
+    for row in rows:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO prices (
+                ticker, date, open, high, low, close, adj_close, volume,
+                currency, adjusted_flag, source, fetched_at
+            ) VALUES (
+                :ticker, :date, :open, :high, :low, :close, :adj_close, :volume,
+                :currency, :adjusted_flag, :source, :fetched_at
+            )
+            """,
+            row,
+        )
+        n += 1
+    return n
+
+
+def insert_macro(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) -> int:
+    n = 0
+    for row in rows:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO macro_series (
+                series_code, series_name, date, value, unit, frequency, source, fetched_at
+            ) VALUES (
+                :series_code, :series_name, :date, :value, :unit, :frequency, :source, :fetched_at
+            )
+            """,
+            row,
+        )
+        n += 1
+    return n
+
+
+def insert_disclosures(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) -> int:
+    n = 0
+    for row in rows:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO kap_disclosures (
+                disclosure_index, ticker, publish_date, title, subject, summary,
+                disclosure_class, disclosure_type, attachment_count, source, fetched_at
+            ) VALUES (
+                :disclosure_index, :ticker, :publish_date, :title, :subject, :summary,
+                :disclosure_class, :disclosure_type, :attachment_count, :source, :fetched_at
+            )
+            """,
+            row,
+        )
+        n += 1
+    return n
+
+
+def xu100_tickers(conn: sqlite3.Connection) -> list[str]:
+    rows = conn.execute(
+        """
+        SELECT ticker FROM index_constituents
+        WHERE index_code = 'XU100'
+        ORDER BY ticker
+        """
+    ).fetchall()
+    # latest snapshot only if multiple as_of
+    latest = conn.execute(
+        "SELECT MAX(as_of) FROM index_constituents WHERE index_code = 'XU100'"
+    ).fetchone()[0]
+    if not latest:
+        return []
+    rows = conn.execute(
+        """
+        SELECT DISTINCT ticker FROM index_constituents
+        WHERE index_code = 'XU100' AND as_of = ?
+        ORDER BY ticker
+        """,
+        (latest,),
+    ).fetchall()
+    return [r[0] for r in rows]
+
+
+def summary(conn: sqlite3.Connection) -> dict[str, Any]:
+    def count(sql: str, args: tuple = ()) -> int:
+        return int(conn.execute(sql, args).fetchone()[0])
+
+    latest = conn.execute(
+        "SELECT MAX(as_of) FROM index_constituents WHERE index_code = 'XU100'"
+    ).fetchone()[0]
+    return {
+        "companies": count("SELECT COUNT(*) FROM companies"),
+        "xu100_constituents": count(
+            "SELECT COUNT(*) FROM index_constituents WHERE index_code = 'XU100' AND as_of = ?",
+            (latest,),
+        )
+        if latest
+        else 0,
+        "xu100_as_of": latest,
+        "financial_rows": count("SELECT COUNT(*) FROM financial_line_items"),
+        "financial_tickers": count("SELECT COUNT(DISTINCT ticker) FROM financial_line_items"),
+        "price_rows": count("SELECT COUNT(*) FROM prices"),
+        "price_tickers": count("SELECT COUNT(DISTINCT ticker) FROM prices"),
+        "adj_close_nonnull": count("SELECT COUNT(*) FROM prices WHERE adj_close IS NOT NULL"),
+        "macro_rows": count("SELECT COUNT(*) FROM macro_series"),
+        "kap_disclosures": count("SELECT COUNT(*) FROM kap_disclosures"),
+        "source_runs": count("SELECT COUNT(*) FROM source_runs"),
+    }
