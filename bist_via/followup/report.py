@@ -13,7 +13,15 @@ def write_reports(conn, payload: dict[str, Any], out_dir: Path) -> dict:
     html_path = out_dir / "izleme.html"
     md_path.write_text(_markdown(payload), encoding="utf-8")
     html_path.write_text(_html(payload), encoding="utf-8")
-    return {"markdown": str(md_path), "html_print_to_pdf": str(html_path)}
+    from reporting.workbook import write_desktop_reports
+
+    desktop = write_desktop_reports(conn, out_dir)
+    return {
+        "markdown": str(md_path),
+        "html_print_to_pdf": str(html_path),
+        "xlsx": desktop["xlsx"],
+        "desktop_html": desktop["html"],
+    }
 
 
 def _li(items: list) -> str:
@@ -61,7 +69,7 @@ def _markdown(p: dict[str, Any]) -> str:
         "",
         "## Uyarı",
         "",
-        "Bu rapor emir değildir. SAT uyarısı A2 metnidir. PDF: `izleme.html` yazdır.",
+        "Bu rapor emir değildir. Windows: `BIST-VIA-Rapor.xlsx` çift tıkla.",
         "",
     ]
     return "\n".join(lines) + "\n"
@@ -79,6 +87,8 @@ body {{ font-family: sans-serif; font-size: 13px; margin: 24px; }}
 @media print {{ a {{ color: black; }} }}
 </style></head>
 <body>
+<p style="background:#FFF3CD;padding:8px;">GitHub kod gösterir. Download ile indirip çift tıkla,
+veya <code>BIST-VIA-Rapor.xlsx</code> aç.</p>
 <h1>BIST-VIA aylık izleme</h1>
 <p>Emir yok. Çalıştırma {escape(str(s['kind']))} id={s['run_id']}. Yazdır → PDF.</p>
 <h2>Bugünkü uyarılar</h2>

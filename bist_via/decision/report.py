@@ -42,7 +42,15 @@ def write_reports(conn, out_dir: Path) -> dict:
     html_path = out_dir / "karar.html"
     md_path.write_text(md, encoding="utf-8")
     html_path.write_text(html, encoding="utf-8")
-    return {"markdown": str(md_path), "html_print_to_pdf": str(html_path)}
+    from reporting.workbook import write_desktop_reports
+
+    desktop = write_desktop_reports(conn, out_dir)
+    return {
+        "markdown": str(md_path),
+        "html_print_to_pdf": str(html_path),
+        "xlsx": desktop["xlsx"],
+        "desktop_html": desktop["html"],
+    }
 
 
 def _markdown(rows: list[dict], counts: dict) -> str:
@@ -76,7 +84,7 @@ def _markdown(rows: list[dict], counts: dict) -> str:
         "",
         "## Uyarı",
         "",
-        "Bu tablo AL/SAT emri değildir. PDF için `karar.html` tarayıcıdan yazdırılır.",
+        "Bu tablo AL/SAT emri değildir. Windows: `BIST-VIA-Rapor.xlsx` çift tıkla.",
         "",
     ]
     return "\n".join(lines) + "\n"
@@ -113,6 +121,8 @@ th {{ background: #eee; }}
 </style>
 </head>
 <body>
+<p style="background:#FFF3CD;padding:8px;">GitHub kod gösterir. Download ile indirip çift tıkla,
+veya <code>BIST-VIA-Rapor.xlsx</code> aç.</p>
 <h1>BIST-VIA karar özeti</h1>
 <p>Kişisel, bu PC. Emir yok. Nihai karar kullanıcıda. Kalite ile MOS ayrı eşik.
 SAT = alım yapılmasın; elde varsa sat (A2). Yazdır → PDF.</p>
