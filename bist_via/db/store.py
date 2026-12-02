@@ -98,7 +98,13 @@ def upsert_company(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
             :market, :reporting_currency, :company_type, :website, :source, :updated_at
         )
         ON CONFLICT(ticker) DO UPDATE SET
-            name = COALESCE(excluded.name, companies.name),
+            name = CASE
+                WHEN excluded.name IS NULL THEN companies.name
+                WHEN companies.name IS NOT NULL
+                     AND length(trim(companies.name)) > length(trim(excluded.name))
+                    THEN companies.name
+                ELSE excluded.name
+            END,
             isin = COALESCE(excluded.isin, companies.isin),
             kap_member_oid = COALESCE(excluded.kap_member_oid, companies.kap_member_oid),
             mkk_member_oid = COALESCE(excluded.mkk_member_oid, companies.mkk_member_oid),

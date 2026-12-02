@@ -65,7 +65,7 @@ def family_of(company_type: str | None, name: str | None = None) -> str:
     if company_type == "insurance":
         return "insurance"
     n = (name or "").upper().replace("İ", "I")
-    if any(k in n for k in ("SIGORTA", "HAYAT EMEKLILIK", "HAYAT EMEKLİLİK")):
+    if "SIGORTA" in n or "HAYAT EMEK" in n:
         return "insurance"
     if "KATILIM BANK" in n or n.endswith("BANKASI A.S.") or " BANKASI " in n:
         return "bank"

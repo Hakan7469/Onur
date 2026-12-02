@@ -8,6 +8,6 @@ Faz 7: aylık izleme. Emir yok.
 - İlk çalıştırma baseline; sonraki ay fark
 
 ```bash
-.venv/bin/python scripts/monthly.py
-.venv/bin/python scripts/monthly.py --live-universe --live-kap --live-holding-prices --recompute
+.venv/bin/python scripts/monthly.py              # yalnız izleme snapshot
+.venv/bin/python scripts/monthly.py --aylik      # E1 tek komut (önerilen)
 ```

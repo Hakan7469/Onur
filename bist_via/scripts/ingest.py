@@ -61,6 +61,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=["faz2", "universe", "financials", "prices", "kap", "evds", "summary"])
     p.add_argument("--xu100", action="store_true", help="use live XU100 list instead of E2 test five")
+    p.add_argument("--refresh", action="store_true", help="do not skip tickers that already have rows")
     args = p.parse_args()
     conn = connect()
     ensure_schema(conn)
@@ -71,10 +72,14 @@ def main() -> None:
         result = ingest_universe(conn)
         conn.close()
     elif args.command == "financials":
-        result = ingest_financials(conn, _tickers(conn, args.xu100))
+        result = ingest_financials(
+            conn, _tickers(conn, args.xu100), skip_existing=not args.refresh
+        )
         conn.close()
     elif args.command == "prices":
-        result = ingest_prices(conn, _tickers(conn, args.xu100))
+        result = ingest_prices(
+            conn, _tickers(conn, args.xu100), skip_existing=not args.refresh
+        )
         conn.close()
     elif args.command == "kap":
         result = {

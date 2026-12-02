@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from analysis.extract import family_of
 from analysis.quality import quality_tests
 from analysis.valuation import latest_price, paid_in_capital, valuation_block
 from db.store import log_run, now_iso, replace_valuation, xu100_tickers
@@ -23,7 +24,10 @@ def score_ticker(conn, ticker: str) -> dict[str, Any] | None:
     if not annual:
         return None
     latest = annual[-1]
-    family = latest["family"] or "industrial"
+    rec = conn.execute(
+        "SELECT company_type, name FROM companies WHERE ticker = ?", (ticker,)
+    ).fetchone()
+    family = family_of(rec[0] if rec else None, rec[1] if rec else latest.get("family"))
     year = int(latest["fiscal_year"])
     q = quality_tests(family, annual)
     price_date, price = latest_price(conn, ticker)

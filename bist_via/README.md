@@ -21,7 +21,7 @@ cp .env.example .env
 .venv/bin/python scripts/score.py
 .venv/bin/python scripts/decide.py
 .venv/bin/python scripts/portfolio.py
-.venv/bin/python scripts/monthly.py
+.venv/bin/python scripts/monthly.py --aylik
 ```
 
-Raporlar: `FAZ1_RAPOR.md` … `FAZ7_RAPOR.md`. İzleme: `reporting/izleme.md`.
+Aylık: `KULLANIM.md`. İzleme: `reporting/izleme.md`. Raporlar: `FAZ1_RAPOR.md` … `FAZ7_RAPOR.md`.

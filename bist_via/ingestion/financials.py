@@ -135,7 +135,7 @@ def fetch_one(
     return [], "", last_err or "no financials"
 
 
-def ingest_financials(conn, tickers: Iterable[str]) -> dict:
+def ingest_financials(conn, tickers: Iterable[str], skip_existing: bool = True) -> dict:
     started = now_iso()
     ok, fail = [], []
     n_rows = 0
@@ -148,7 +148,7 @@ def ingest_financials(conn, tickers: Iterable[str]) -> dict:
         existing = conn.execute(
             "SELECT COUNT(*) FROM financial_line_items WHERE ticker = ?", (ticker,)
         ).fetchone()[0]
-        if existing:
+        if skip_existing and existing:
             ok.append({"ticker": ticker, "group": "skip_existing", "rows": existing})
             print(f"  financials {ticker} skip_existing {existing}", flush=True)
             continue
