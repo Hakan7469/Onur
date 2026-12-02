@@ -1,0 +1,13 @@
+.venv/
+.env
+data/*.db
+data/*.sqlite*
+data/*.sqlite3*
+data/connectivity_results.json
+data/env_check.json
+__pycache__/
+*.py[cod]
+*.xlsx
+stockdata_*.xlsx
+financials_*.xlsx
+*.log
