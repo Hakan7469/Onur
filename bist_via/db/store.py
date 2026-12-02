@@ -31,7 +31,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-        ("schema_version", "5"),
+        ("schema_version", "6"),
     )
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
@@ -48,6 +48,10 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
         ("auto_orders", "false"),
+    )
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+        ("portfolio_style", "balanced"),
     )
     conn.commit()
 
@@ -320,6 +324,58 @@ def replace_decisions(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) 
     return n
 
 
+def replace_portfolio(
+    conn: sqlite3.Connection,
+    meta: dict[str, Any],
+    positions: Iterable[dict[str, Any]],
+    skipped: Iterable[dict[str, Any]],
+) -> dict[str, int]:
+    conn.execute("DELETE FROM portfolio_position")
+    conn.execute("DELETE FROM portfolio_skipped")
+    conn.execute("DELETE FROM portfolio_meta")
+    conn.execute(
+        """
+        INSERT INTO portfolio_meta (
+            id, style, capital_try, max_names, max_weight, family_cap, min_cash,
+            n_holdings, cash_weight, cash_try, notes, computed_at
+        ) VALUES (
+            1, :style, :capital_try, :max_names, :max_weight, :family_cap, :min_cash,
+            :n_holdings, :cash_weight, :cash_try, :notes, :computed_at
+        )
+        """,
+        meta,
+    )
+    n_pos = 0
+    for row in positions:
+        conn.execute(
+            """
+            INSERT INTO portfolio_position (
+                ticker, family, action, quality_score, mos_graham,
+                weight, amount_try, price_adj, shares_est, reason_tr, computed_at
+            ) VALUES (
+                :ticker, :family, :action, :quality_score, :mos_graham,
+                :weight, :amount_try, :price_adj, :shares_est, :reason_tr, :computed_at
+            )
+            """,
+            row,
+        )
+        n_pos += 1
+    n_skip = 0
+    for row in skipped:
+        conn.execute(
+            """
+            INSERT INTO portfolio_skipped (
+                ticker, family, action, quality_score, mos_graham, skip_reason, computed_at
+            ) VALUES (
+                :ticker, :family, :action, :quality_score, :mos_graham, :skip_reason, :computed_at
+            )
+            """,
+            row,
+        )
+        n_skip += 1
+    return {"positions": n_pos, "skipped": n_skip}
+
+
 def summary(conn: sqlite3.Connection) -> dict[str, Any]:
     def count(sql: str, args: tuple = ()) -> int:
         return int(conn.execute(sql, args).fetchone()[0])
@@ -362,6 +418,11 @@ def summary(conn: sqlite3.Connection) -> dict[str, Any]:
         "decision_rows": count("SELECT COUNT(*) FROM decision_latest")
         if conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='decision_latest'"
+        ).fetchone()
+        else 0,
+        "portfolio_positions": count("SELECT COUNT(*) FROM portfolio_position")
+        if conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='portfolio_position'"
         ).fetchone()
         else 0,
     }

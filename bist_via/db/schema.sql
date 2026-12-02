@@ -244,3 +244,43 @@ CREATE TABLE IF NOT EXISTS decision_latest (
 );
 
 CREATE INDEX IF NOT EXISTS idx_decision_action ON decision_latest (action);
+
+-- Faz 6: proposed paper portfolio. Not holdings at a broker. No orders.
+CREATE TABLE IF NOT EXISTS portfolio_meta (
+    id              INTEGER PRIMARY KEY CHECK (id = 1),
+    style           TEXT NOT NULL,
+    capital_try     REAL NOT NULL,
+    max_names       INTEGER NOT NULL,
+    max_weight      REAL NOT NULL,
+    family_cap      REAL NOT NULL,
+    min_cash        REAL NOT NULL,
+    n_holdings      INTEGER NOT NULL,
+    cash_weight     REAL NOT NULL,
+    cash_try        REAL NOT NULL,
+    notes           TEXT NOT NULL,
+    computed_at     TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS portfolio_position (
+    ticker          TEXT PRIMARY KEY,
+    family          TEXT,
+    action          TEXT NOT NULL,
+    quality_score   REAL,
+    mos_graham      REAL,
+    weight          REAL NOT NULL,
+    amount_try      REAL NOT NULL,
+    price_adj       REAL,
+    shares_est      REAL,
+    reason_tr       TEXT NOT NULL,
+    computed_at     TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS portfolio_skipped (
+    ticker          TEXT PRIMARY KEY,
+    family          TEXT,
+    action          TEXT,
+    quality_score   REAL,
+    mos_graham      REAL,
+    skip_reason     TEXT NOT NULL,
+    computed_at     TEXT NOT NULL
+);

@@ -1,21 +1,12 @@
-# BIST-VIA (Faz 5)
+# BIST-VIA (Faz 6)
 
 Kişisel BIST 100 değer-yatırımı araştırma iskeleti. Onur trading kokpitine bağlı değil.
 
 **Kullanım:** yalnızca bu bilgisayarda, kişisel analiz. Ticari ürün, barındırılan servis veya veri yeniden dağıtımı yok. `.env` ve SQLite bu makinede kalır.
 
-**Faz 5:** hisse başı AL / BEKLE / SAT / İZLE / REDDET. Kalite ve MOS ayrı eşik. Emir yok.
+**Faz 6:** kâğıt üzeri dengeli portföy (D2). Emir yok. D1/D3/D4 CLI varsayılanı.
 
-**Yok:** otomatik emir, portföy dağılımı, LLM hesap motoru, tam TMS 29, örnek veriyi gerçek evren gibi gösterme.
-
-## Kilitler
-
-- Evren: BIST 100
-- Kalite skoru ≠ güvenlik marjı
-- SAT: alım yapılmasın; elde varsa sat (A2)
-- Nihai karar: kullanıcı
-- Çalışma yeri: bu PC
-- Faz 1–5: LLM hesap motoru yok
+**Yok:** otomatik emir, LLM hesap motoru, tam TMS 29, örnek veriyi gerçek evren gibi gösterme.
 
 ## Kurulum
 
@@ -29,11 +20,11 @@ cp .env.example .env
 .venv/bin/python scripts/analyze.py
 .venv/bin/python scripts/score.py
 .venv/bin/python scripts/decide.py
+.venv/bin/python scripts/portfolio.py
 ```
 
-`data/bist_via.db` gitignore’dadır. Karar listesi: `reporting/karar.md`.
+Karar: `reporting/karar.md`. Portföy: `reporting/portfoy.md`.
 
 ## Raporlar
 
-- Faz 1–4: `FAZ1_RAPOR.md` … `FAZ4_RAPOR.md`
-- Faz 5: `FAZ5_RAPOR.md`
+`FAZ1_RAPOR.md` … `FAZ6_RAPOR.md`
