@@ -5,6 +5,8 @@ Kapsam: ortam, kütüphaneler, klasörler, SQLite şema, BIST 100 modeli, kaynak
 Yok: değerleme, AL/BEKLE/SAT/İZLE/REDDET, otomatik emir, LLM, TMS 29 düzeltmesi, Faz 2 ingest.  
 Kod: `/workspace/bist_via/` (Onur dosyalarına dokunulmadı). Repo kopyası: `/workspace/bist_via/FAZ1_RAPOR.md`.
 
+**Kullanım (kullanıcı, 2 Aralık 2026, Europe/Istanbul):** kişisel; yalnızca bu bilgisayarda yerel dosya; ticari ürün / yeniden dağıtım / barındırılan servis yok. İş Yatırım ve borsapy “kişisel/eğitim” ToS’u bu çerçeveye uyar. Borsa İstanbul ticari veri lisansı gerekmez. `.env`, SQLite ve EVDS anahtarı git’e girmez; anahtar chate yazılmaz. GitHub’da `cursor/bist-via-faz1-01ef` branch’i daha önce push edildi — “yalnızca bu PC” ile çelişirse remote silme kararı kullanıcıda.
+
 ## 1. Ortam
 
 | Öğe | Sonuç |
@@ -117,14 +119,14 @@ EVDS seri URL’si path-style olmalı (`/igmevdsms-dis/series=...`, `?` yok). `?
 ## 9. Eksik / blocked / lisans belirsiz
 
 - **tradingview-screener:** PyPI yok; borsapy taraması kapalı.
-- **EVDS zaman serisi:** key yok → 403. Enflasyon/kur için C5 kararı.
+- **EVDS zaman serisi:** bu VM’de key yok → 403. C5: anahtar kullanıcıda; chate yazılmaz; yerel `.env` (bu bilgisayar). Cloud app secret bağlanmadı (barındırılan uygulama yok).
 - **KAP `/api/disclosures`:** timeout. `byCriteria` çalıştı.
-- **KAP resmi REST:** Borsa İstanbul veri dağıtım sözleşmesi + MKK IP + API key. Website JSON kişisel analiz; toplu yeniden yayın lisansı belirsiz. KAP yüksek hacmi siteden değil resmi servisten ister.
-- **İş Yatırım:** resmi olmayan sarmalayıcı, kişisel kullanım, aşırı istek / IP ban uyarısı. 2. turda fiyat boş — süreklilik yok.
-- **borsapy:** Apache-2.0 kod; README ticari yasağı + BIST lisansı. Fiyat TradingView ToS. Ticari ürün değil (kişisel).
-- **BIST CSV:** resmi bileşen dosyası; yeniden dağıtım genelde lisanslı.
-- **pymupdf:** AGPL-3.0 — kişisel OK; ileride lisans politikası.
-- **Düzeltilmiş fiyat:** B5 açık; HisseTekil adj belirsiz; borsapy `auto_adjust` bu turda denenmedi.
+- **KAP resmi REST:** ticari yayın için sözleşme+IP+key. Kişisel tek-PC kullanımda website JSON; yeniden yayın yok.
+- **İş Yatırım:** resmi olmayan sarmalayıcı, kişisel kullanım (kullanıcı teyidi: bu PC, yerel dosya). Aşırı istek / IP ban uyarısı durur. 2. turda fiyat boş — süreklilik yok.
+- **borsapy:** Apache-2.0 kod; README kişisel/eğitim — kullanıcı ticari ürün olmadığını teyit etti. Fiyat TradingView ToS (kişisel, yeniden dağıtım yok).
+- **BIST CSV:** resmi bileşen dosyası; yerel analiz; yeniden dağıtım yok.
+- **pymupdf:** AGPL-3.0 — kişisel tek makine OK; dağıtılan ürün yok.
+- **Düzeltilmiş fiyat:** B5 kilit (düzeltilmiş kapanış zorunlu). HisseTekil adj belirsiz; borsapy `auto_adjust` Faz 1’de denenmedi — Faz 2’de kanıtlanacak, uydurulmayacak.
 - **TMS 29:** saklama as-reported; analiz sonra.
 - Örnek/uydurma BIST 100 listesi yok.
 
@@ -132,4 +134,4 @@ EVDS seri URL’si path-style olmalı (`/igmevdsms-dis/series=...`, `?` yok). `?
 
 **Faz 2 — finansal veritabanı** (değerleme yok): XU100’ü BIST CSV’den `index_constituents` + `companies` doldur; as-reported MaliTablo’yu `financial_line_items`’a yaz (sınai XI_29, banka UFRS); KAP `byCriteria` + member oid; EVDS key ile TÜFE/kur; fiyatı ToS ile `prices`’a, adj kalitesini işaretle; rate-limit. LLM yok. AL/SAT yok.
 
-Açık kalanlar: C2 kaynak sırası, C5 EVDS key, B1 üyelik kuralı, B2 sektör aileleri, B5 fiyat düzeltmesi.
+Açık kalanlar (Faz 2 öncesi pratik): EVDS anahtarını kullanıcının PC’sindeki `.env`’e yazması (değer chate gelmez); düzeltilmiş kapanışın hangi kaynağın gerçekten verdiğinin canlı kanıtı.

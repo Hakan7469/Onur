@@ -2,6 +2,8 @@
 
 Kişisel BIST 100 değer-yatırımı araştırma iskeleti. Onur trading kokpitine bağlı değil; bu dizin kendi başına durur.
 
+**Kullanım:** yalnızca bu bilgisayarda, kişisel analiz. Ticari ürün, barındırılan servis veya veri yeniden dağıtımı yok. `.env` ve SQLite bu makinede kalır.
+
 **Faz 1 kapsamı:** Python ortamı, klasörler, SQLite şema, kaynak connectivity, alan envanteri, lisans notları.
 
 **Yok:** değerleme, AL/BEKLE/SAT/İZLE/REDDET motoru, otomatik emir, LLM, TMS 29 düzeltmesi, örnek veriyi gerçek evren gibi gösterme.
@@ -11,6 +13,7 @@ Kişisel BIST 100 değer-yatırımı araştırma iskeleti. Onur trading kokpitin
 - Evren: BIST 100
 - Finansallar: as-reported saklanır
 - Fiyat: kişisel analiz için denenebilir; ToS rapora yazılır
+- Çalışma yeri: bu PC, yerel dosya
 - Faz 1–2: LLM yok
 - Emir: yok
 
