@@ -17,9 +17,11 @@ from analysis.engine import run_analysis  # noqa: E402
 from analysis.score import run_scores  # noqa: E402
 from db.store import connect, ensure_schema, summary  # noqa: E402
 from decision.engine import run_decisions  # noqa: E402
+from decision.report import write_reports as write_karar  # noqa: E402
 from followup.engine import run_followup  # noqa: E402
 from followup.report import write_reports  # noqa: E402
 from portfolio.engine import run_portfolio  # noqa: E402
+from portfolio.report import write_reports as write_portfoy  # noqa: E402
 
 
 def _holdings(conn) -> list[str]:
@@ -89,6 +91,12 @@ def main() -> None:
         live["scores"] = _try("scores", lambda: run_scores(conn))
         live["decisions"] = _try("decisions", lambda: run_decisions(conn))
         live["portfolio"] = _try("portfolio", lambda: run_portfolio(conn))
+        live["karar_reports"] = _try(
+            "karar_reports", lambda: write_karar(conn, ROOT / "reporting")
+        )
+        live["portfoy_reports"] = _try(
+            "portfoy_reports", lambda: write_portfoy(conn, ROOT / "reporting")
+        )
 
     payload = run_followup(conn)
     payload["reports"] = write_reports(conn, payload, ROOT / "reporting")

@@ -53,5 +53,5 @@ Sadece Faz 5 AL adayları. 29 AL ≠ bu liste.
 
 D2 dengeli kilit. D1/D3/D4 belgelenmiş varsayılan, kullanıcı kilidi değil. Sadece AL adayları; SAT/İZLE/REDDET/BEKLE ağırlık almaz. Sıra: kalite sonra MOS (birleşik skor yok). Aile tavanı çeşitlendirir. Pay adedi tahmini emir değildir. Nihai karar kullanıcıda.
 
-PDF için `portfoy.html` tarayıcıdan yazdırılır.
+Windows: `BIST-VIA-Rapor.xlsx` çift tıkla. PDF için `portfoy.html` yazdırılır.
 

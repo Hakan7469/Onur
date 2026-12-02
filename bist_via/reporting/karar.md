@@ -120,5 +120,5 @@ A2: SAT = alım yapılmasın; elde varsa sat.
 
 ## Uyarı
 
-Bu tablo AL/SAT emri değildir. PDF için `karar.html` tarayıcıdan yazdırılır.
+Bu tablo AL/SAT emri değildir. Windows: `BIST-VIA-Rapor.xlsx` çift tıkla.
 

@@ -37,14 +37,18 @@ Bu komut: güncel XU100, KAP özet, kâğıt 8 hissenin fiyatı ve finansalı, o
 .venv/bin/python scripts/monthly.py --aylik
 ```
 
-## Ne okunur
+## Ne okunur (Windows: çift tıkla)
 
-| Dosya | İçerik |
-|-------|--------|
+GitHub HTML’i kaynak kod gösterir. İndirip kendi PC’de aç.
+
+| Dosya | Ne olur |
+|-------|---------|
+| `reporting/BIST-VIA-Rapor.xlsx` | Excel / Google Sheets (asıl dosya) |
+| `reporting/BIST-VIA-Rapor.html` | Edge/Chrome (Excel yoksa) |
+| `reporting/OKU.txt` | kısa tarif |
 | `reporting/karar.md` | 100 hisse AL/BEKLE/SAT/İZLE/REDDET |
 | `reporting/portfoy.md` | 8 isim + %15 nakit (örnek 1 milyon TL) |
 | `reporting/izleme.md` | XU100 giren/çıkan, karar farkı, A2 uyarısı |
-| HTML | tarayıcı Yazdır → PDF |
 
 Örnek sermayeyi değiştirmek: `scripts/portfolio.py --capital 500000`
 

@@ -32,7 +32,15 @@ def write_reports(conn, out_dir: Path) -> dict:
     html_path = out_dir / "portfoy.html"
     md_path.write_text(_markdown(meta_d, positions, skipped), encoding="utf-8")
     html_path.write_text(_html(meta_d, positions, skipped), encoding="utf-8")
-    return {"markdown": str(md_path), "html_print_to_pdf": str(html_path)}
+    from reporting.workbook import write_desktop_reports
+
+    desktop = write_desktop_reports(conn, out_dir)
+    return {
+        "markdown": str(md_path),
+        "html_print_to_pdf": str(html_path),
+        "xlsx": desktop["xlsx"],
+        "desktop_html": desktop["html"],
+    }
 
 
 def _markdown(meta: dict, positions: list, skipped: list) -> str:
@@ -81,7 +89,7 @@ def _markdown(meta: dict, positions: list, skipped: list) -> str:
         "",
         meta.get("notes") or "",
         "",
-        "PDF için `portfoy.html` tarayıcıdan yazdırılır.",
+        "Windows: `BIST-VIA-Rapor.xlsx` çift tıkla. PDF için `portfoy.html` yazdırılır.",
         "",
     ]
     return "\n".join(lines) + "\n"
@@ -129,6 +137,8 @@ th {{ background: #eee; }}
 @media print {{ a {{ color: black; }} }}
 </style></head>
 <body>
+<p style="background:#FFF3CD;padding:8px;">GitHub kod gösterir. Download ile indirip çift tıkla,
+veya <code>BIST-VIA-Rapor.xlsx</code> aç.</p>
 <h1>BIST-VIA önerilen portföy (kâğıt)</h1>
 <p>Emir yok. D2 dengeli. Örnek sermaye {_try(meta.get("capital_try"))} TL.
 Nakit {_pct(meta.get("cash_weight"))}. Yazdır → PDF.</p>

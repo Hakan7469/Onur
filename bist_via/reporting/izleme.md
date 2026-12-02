@@ -23,5 +23,5 @@ Portföy adları hâlâ AL ve XU100 içinde.
 
 ## Uyarı
 
-Bu rapor emir değildir. SAT uyarısı A2 metnidir. PDF: `izleme.html` yazdır.
+Bu rapor emir değildir. Windows: `BIST-VIA-Rapor.xlsx` çift tıkla.
 

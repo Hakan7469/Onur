@@ -7,7 +7,8 @@ data/connectivity_results.json
 data/env_check.json
 __pycache__/
 *.py[cod]
-*.xlsx
+data/*.xlsx
 stockdata_*.xlsx
 financials_*.xlsx
+!reporting/*.xlsx
 *.log
