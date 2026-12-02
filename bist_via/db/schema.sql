@@ -134,3 +134,61 @@ CREATE TABLE IF NOT EXISTS source_runs (
     fields_json  TEXT,               -- observed field names, not row dumps
     note         TEXT
 );
+
+-- Faz 3: analysis layer. Does not rewrite as-reported financials.
+-- CPI-deflated growth is NOT a full TMS 29 restatement. No AL/SAT, no MOS.
+CREATE TABLE IF NOT EXISTS analysis_annual (
+    ticker                  TEXT NOT NULL,
+    fiscal_year             INTEGER NOT NULL,
+    company_type            TEXT,
+    family                  TEXT,  -- industrial | bank | insurance | other
+    -- as-reported (nominal TRY)
+    revenue                 REAL,
+    gross_profit            REAL,
+    ebit                    REAL,
+    net_income              REAL,
+    total_assets            REAL,
+    current_assets          REAL,
+    current_liab            REAL,
+    equity                  REAL,
+    cash                    REAL,
+    financial_debt          REAL,
+    operating_cf            REAL,
+    fcf                     REAL,
+    financial_expense       REAL,
+    -- banks
+    loans                   REAL,
+    deposits                REAL,
+    net_interest_income     REAL,
+    -- ratios from same-year as-reported (nominal)
+    gross_margin            REAL,
+    ebit_margin             REAL,
+    net_margin              REAL,
+    roe                     REAL,
+    roa                     REAL,
+    current_ratio           REAL,
+    debt_to_equity          REAL,
+    interest_coverage       REAL,
+    fcf_to_net_income       REAL,
+    equity_to_assets        REAL,
+    loans_to_deposits       REAL,
+    -- yoy
+    revenue_yoy_nominal     REAL,
+    net_income_yoy_nominal  REAL,
+    equity_yoy_nominal      REAL,
+    revenue_yoy_real        REAL,
+    net_income_yoy_real     REAL,
+    equity_yoy_real         REAL,
+    -- CPI (analysis only)
+    cpi_index               REAL,
+    cpi_base_index          REAL,
+    revenue_real            REAL,
+    net_income_real         REAL,
+    equity_real             REAL,
+    data_quality            TEXT NOT NULL,
+    tms29_note              TEXT NOT NULL,
+    computed_at             TEXT NOT NULL,
+    PRIMARY KEY (ticker, fiscal_year)
+);
+
+CREATE INDEX IF NOT EXISTS idx_analysis_year ON analysis_annual (fiscal_year);

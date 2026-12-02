@@ -31,7 +31,11 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-        ("schema_version", "2"),
+        ("schema_version", "3"),
+    )
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+        ("tms29_analysis_policy", "cpi_deflation_not_full_ias29"),
     )
     conn.commit()
 
@@ -223,6 +227,41 @@ def xu100_tickers(conn: sqlite3.Connection) -> list[str]:
     return [r[0] for r in rows]
 
 
+def replace_analysis(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) -> int:
+    n = 0
+    for row in rows:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO analysis_annual (
+                ticker, fiscal_year, company_type, family,
+                revenue, gross_profit, ebit, net_income, total_assets,
+                current_assets, current_liab, equity, cash, financial_debt,
+                operating_cf, fcf, financial_expense, loans, deposits, net_interest_income,
+                gross_margin, ebit_margin, net_margin, roe, roa, current_ratio,
+                debt_to_equity, interest_coverage, fcf_to_net_income, equity_to_assets,
+                loans_to_deposits, revenue_yoy_nominal, net_income_yoy_nominal,
+                equity_yoy_nominal, revenue_yoy_real, net_income_yoy_real, equity_yoy_real,
+                cpi_index, cpi_base_index, revenue_real, net_income_real, equity_real,
+                data_quality, tms29_note, computed_at
+            ) VALUES (
+                :ticker, :fiscal_year, :company_type, :family,
+                :revenue, :gross_profit, :ebit, :net_income, :total_assets,
+                :current_assets, :current_liab, :equity, :cash, :financial_debt,
+                :operating_cf, :fcf, :financial_expense, :loans, :deposits, :net_interest_income,
+                :gross_margin, :ebit_margin, :net_margin, :roe, :roa, :current_ratio,
+                :debt_to_equity, :interest_coverage, :fcf_to_net_income, :equity_to_assets,
+                :loans_to_deposits, :revenue_yoy_nominal, :net_income_yoy_nominal,
+                :equity_yoy_nominal, :revenue_yoy_real, :net_income_yoy_real, :equity_yoy_real,
+                :cpi_index, :cpi_base_index, :revenue_real, :net_income_real, :equity_real,
+                :data_quality, :tms29_note, :computed_at
+            )
+            """,
+            row,
+        )
+        n += 1
+    return n
+
+
 def summary(conn: sqlite3.Connection) -> dict[str, Any]:
     def count(sql: str, args: tuple = ()) -> int:
         return int(conn.execute(sql, args).fetchone()[0])
@@ -247,4 +286,14 @@ def summary(conn: sqlite3.Connection) -> dict[str, Any]:
         "macro_rows": count("SELECT COUNT(*) FROM macro_series"),
         "kap_disclosures": count("SELECT COUNT(*) FROM kap_disclosures"),
         "source_runs": count("SELECT COUNT(*) FROM source_runs"),
+        "analysis_rows": count("SELECT COUNT(*) FROM analysis_annual")
+        if conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='analysis_annual'"
+        ).fetchone()
+        else 0,
+        "analysis_tickers": count("SELECT COUNT(DISTINCT ticker) FROM analysis_annual")
+        if conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='analysis_annual'"
+        ).fetchone()
+        else 0,
     }
