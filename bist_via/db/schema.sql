@@ -284,3 +284,44 @@ CREATE TABLE IF NOT EXISTS portfolio_skipped (
     skip_reason     TEXT NOT NULL,
     computed_at     TEXT NOT NULL
 );
+
+-- Faz 7: monthly snapshots. Compare runs; no orders.
+CREATE TABLE IF NOT EXISTS followup_run (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    as_of           TEXT NOT NULL,
+    kind            TEXT NOT NULL,  -- baseline | monthly
+    xu100_n         INTEGER,
+    al_n            INTEGER,
+    portfolio_n     INTEGER,
+    cash_weight     REAL,
+    prev_run_id     INTEGER,
+    note            TEXT,
+    computed_at     TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS followup_xu100 (
+    run_id          INTEGER NOT NULL,
+    ticker          TEXT NOT NULL,
+    PRIMARY KEY (run_id, ticker)
+);
+
+CREATE TABLE IF NOT EXISTS followup_decision (
+    run_id          INTEGER NOT NULL,
+    ticker          TEXT NOT NULL,
+    action          TEXT NOT NULL,
+    quality_score   REAL,
+    mos_graham      REAL,
+    fiscal_year     INTEGER,
+    PRIMARY KEY (run_id, ticker)
+);
+
+CREATE TABLE IF NOT EXISTS followup_position (
+    run_id          INTEGER NOT NULL,
+    ticker          TEXT NOT NULL,
+    weight          REAL,
+    price_adj       REAL,
+    shares_est      REAL,
+    amount_try      REAL,
+    action          TEXT,
+    PRIMARY KEY (run_id, ticker)
+);

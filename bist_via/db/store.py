@@ -31,7 +31,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-        ("schema_version", "6"),
+        ("schema_version", "7"),
     )
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
@@ -423,6 +423,11 @@ def summary(conn: sqlite3.Connection) -> dict[str, Any]:
         "portfolio_positions": count("SELECT COUNT(*) FROM portfolio_position")
         if conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='portfolio_position'"
+        ).fetchone()
+        else 0,
+        "followup_runs": count("SELECT COUNT(*) FROM followup_run")
+        if conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='followup_run'"
         ).fetchone()
         else 0,
     }

@@ -66,7 +66,7 @@ def _num(val: Any) -> float | None:
         return None
 
 
-def ingest_prices(conn, tickers: Iterable[str]) -> dict:
+def ingest_prices(conn, tickers: Iterable[str], skip_existing: bool = True) -> dict:
     started = now_iso()
     ok, fail = [], []
     n_rows = 0
@@ -76,7 +76,7 @@ def ingest_prices(conn, tickers: Iterable[str]) -> dict:
             "SELECT COUNT(*) FROM prices WHERE ticker = ? AND adj_close IS NOT NULL",
             (ticker,),
         ).fetchone()[0]
-        if existing:
+        if skip_existing and existing:
             ok.append({"ticker": ticker, "rows": existing})
             print(f"  prices {ticker} skip_existing {existing}", flush=True)
             continue

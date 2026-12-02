@@ -1,12 +1,12 @@
-# BIST-VIA (Faz 6)
+# BIST-VIA (Faz 7)
 
 Kişisel BIST 100 değer-yatırımı araştırma iskeleti. Onur trading kokpitine bağlı değil.
 
 **Kullanım:** yalnızca bu bilgisayarda, kişisel analiz. Ticari ürün, barındırılan servis veya veri yeniden dağıtımı yok. `.env` ve SQLite bu makinede kalır.
 
-**Faz 6:** kâğıt üzeri dengeli portföy (D2). Emir yok. D1/D3/D4 CLI varsayılanı.
+**Faz 7:** aylık izleme (XU100 giren/çıkan, karar/portföy farkı). Emir yok.
 
-**Yok:** otomatik emir, LLM hesap motoru, tam TMS 29, örnek veriyi gerçek evren gibi gösterme.
+Mimari sıra 1–7 bu dizinde tamamlandı.
 
 ## Kurulum
 
@@ -21,10 +21,7 @@ cp .env.example .env
 .venv/bin/python scripts/score.py
 .venv/bin/python scripts/decide.py
 .venv/bin/python scripts/portfolio.py
+.venv/bin/python scripts/monthly.py
 ```
 
-Karar: `reporting/karar.md`. Portföy: `reporting/portfoy.md`.
-
-## Raporlar
-
-`FAZ1_RAPOR.md` … `FAZ6_RAPOR.md`
+Raporlar: `FAZ1_RAPOR.md` … `FAZ7_RAPOR.md`. İzleme: `reporting/izleme.md`.
