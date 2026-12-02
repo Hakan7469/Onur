@@ -192,3 +192,35 @@ CREATE TABLE IF NOT EXISTS analysis_annual (
 );
 
 CREATE INDEX IF NOT EXISTS idx_analysis_year ON analysis_annual (fiscal_year);
+
+-- Faz 4: Buffett–Graham. Quality score and MOS are stored separately.
+-- No AL/BEKLE/SAT/İZLE/REDDET. Not a recommendation engine.
+CREATE TABLE IF NOT EXISTS valuation_latest (
+    ticker                  TEXT PRIMARY KEY,
+    family                  TEXT NOT NULL,
+    fiscal_year             INTEGER NOT NULL,
+    price_date              TEXT,
+    price_adj               REAL,
+    shares                  REAL,
+    shares_source           TEXT,
+    market_cap              REAL,
+    eps                     REAL,
+    bvps                    REAL,
+    pe                      REAL,
+    pb                      REAL,
+    graham_number           REAL,
+    mos_graham              REAL,
+    value_15pe              REAL,
+    mos_15pe                REAL,
+    earnings_yield          REAL,
+    quality_score           REAL,
+    quality_passed          INTEGER,
+    quality_applicable      INTEGER,
+    quality_tests_json      TEXT NOT NULL,
+    valuation_flags_json    TEXT NOT NULL,
+    notes                   TEXT NOT NULL,
+    computed_at             TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_valuation_quality ON valuation_latest (quality_score);
+CREATE INDEX IF NOT EXISTS idx_valuation_mos ON valuation_latest (mos_graham);

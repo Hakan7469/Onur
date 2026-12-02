@@ -31,11 +31,19 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-        ("schema_version", "3"),
+        ("schema_version", "4"),
     )
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
         ("tms29_analysis_policy", "cpi_deflation_not_full_ias29"),
+    )
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+        ("quality_mos_separated", "true"),
+    )
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+        ("decision_engine", "false"),
     )
     conn.commit()
 
@@ -262,6 +270,31 @@ def replace_analysis(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) -
     return n
 
 
+def replace_valuation(conn: sqlite3.Connection, rows: Iterable[dict[str, Any]]) -> int:
+    n = 0
+    for row in rows:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO valuation_latest (
+                ticker, family, fiscal_year, price_date, price_adj,
+                shares, shares_source, market_cap, eps, bvps, pe, pb,
+                graham_number, mos_graham, value_15pe, mos_15pe, earnings_yield,
+                quality_score, quality_passed, quality_applicable,
+                quality_tests_json, valuation_flags_json, notes, computed_at
+            ) VALUES (
+                :ticker, :family, :fiscal_year, :price_date, :price_adj,
+                :shares, :shares_source, :market_cap, :eps, :bvps, :pe, :pb,
+                :graham_number, :mos_graham, :value_15pe, :mos_15pe, :earnings_yield,
+                :quality_score, :quality_passed, :quality_applicable,
+                :quality_tests_json, :valuation_flags_json, :notes, :computed_at
+            )
+            """,
+            row,
+        )
+        n += 1
+    return n
+
+
 def summary(conn: sqlite3.Connection) -> dict[str, Any]:
     def count(sql: str, args: tuple = ()) -> int:
         return int(conn.execute(sql, args).fetchone()[0])
@@ -294,6 +327,11 @@ def summary(conn: sqlite3.Connection) -> dict[str, Any]:
         "analysis_tickers": count("SELECT COUNT(DISTINCT ticker) FROM analysis_annual")
         if conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='analysis_annual'"
+        ).fetchone()
+        else 0,
+        "valuation_rows": count("SELECT COUNT(*) FROM valuation_latest")
+        if conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='valuation_latest'"
         ).fetchone()
         else 0,
     }

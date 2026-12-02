@@ -1,33 +1,33 @@
-# BIST-VIA (Faz 3)
+# BIST-VIA (Faz 4)
 
 Kişisel BIST 100 değer-yatırımı araştırma iskeleti. Onur trading kokpitine bağlı değil.
 
 **Kullanım:** yalnızca bu bilgisayarda, kişisel analiz. Ticari ürün, barındırılan servis veya veri yeniden dağıtımı yok. `.env` ve SQLite bu makinede kalır.
 
-**Faz 3:** as-reported tablolardan nominal oranlar + (CPI varsa) reel büyüme + `data_quality` bayrakları.
+**Faz 4:** Buffett–Graham kalite skoru ve Graham güvenlik marjı **ayrı** tutulur. Birleşik alım skoru yok.
 
-**Yok:** Buffett–Graham skor, güvenlik marjı, AL/BEKLE/SAT/İZLE/REDDET, otomatik emir, LLM hesap motoru, tam TMS 29 tablo yeniden yazımı, örnek veriyi gerçek evren gibi gösterme.
+**Yok:** AL/BEKLE/SAT/İZLE/REDDET, otomatik emir, LLM hesap motoru, tam TMS 29 tablo yeniden yazımı, örnek veriyi gerçek evren gibi gösterme.
 
 ## Kilitler
 
 - Evren: BIST 100 (aylık güncel endeks)
-- Finansallar: as-reported saklanır; CPI deflasyonu analiz katmanında ve TMS 29 değildir
-- Fiyat: düzeltilmiş kapanış (Faz 2)
+- Finansallar: as-reported; CPI deflasyonu TMS 29 değildir
+- Kalite skoru ≠ güvenlik marjı
 - Çalışma yeri: bu PC, yerel dosya
-- Faz 1–3: LLM hesap motoru yok
+- Faz 1–4: LLM hesap motoru yok
 - Emir: yok
 
-## Kurulum, ingest, analiz
+## Kurulum
 
 ```bash
 cd bist_via
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-cp .env.example .env          # EVDS_API_KEY yalnız bu PC; chate yapıştırma
+cp .env.example .env
 .venv/bin/python db/init_db.py
 .venv/bin/python scripts/ingest.py faz2 --xu100
 .venv/bin/python scripts/analyze.py
-.venv/bin/python scripts/ingest.py summary
+.venv/bin/python scripts/score.py
 ```
 
 `data/bist_via.db` gitignore’dadır.
@@ -37,3 +37,4 @@ cp .env.example .env          # EVDS_API_KEY yalnız bu PC; chate yapıştırma
 - Faz 1: `FAZ1_RAPOR.md`
 - Faz 2: `FAZ2_RAPOR.md`
 - Faz 3: `FAZ3_RAPOR.md`
+- Faz 4: `FAZ4_RAPOR.md`

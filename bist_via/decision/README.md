@@ -1,4 +1,5 @@
 # decision/
 
-Empty in Faz 1. User-facing states AL / BEKLE / SAT / İZLE / REDDET are
-locked for a later phase. No recommendation engine and no orders.
+Faz 5. Kullanıcıya AL / BEKLE / SAT / İZLE / REDDET sonra bağlanır.
+
+Faz 4 kalite ve MOS üretir; bu klasör henüz karar yazmaz. Emir yok.
