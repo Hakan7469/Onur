@@ -41,6 +41,10 @@ XLSX_NAME = "BIST-VIA-Rapor.xlsx"
 HTML_NAME = "BIST-VIA-Rapor.html"
 
 
+def load_report_data(conn) -> dict[str, Any]:
+    return _load(conn)
+
+
 def write_desktop_reports(conn, out_dir: Path) -> dict[str, str]:
     """Write the files a person double-clicks on Windows. Emir yok."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -50,9 +54,13 @@ def write_desktop_reports(conn, out_dir: Path) -> dict[str, str]:
     _write_xlsx(data, xlsx_path)
     html_path.write_text(_write_html(data), encoding="utf-8")
     (out_dir / "OKU.txt").write_text(_oku_txt(), encoding="utf-8")
+    from reporting.ui import write_ui
+
+    ui_path = write_ui(data, out_dir)
     return {
         "xlsx": str(xlsx_path),
         "html": str(html_path),
+        "ui": str(ui_path),
         "oku": str(out_dir / "OKU.txt"),
     }
 
@@ -66,9 +74,10 @@ def _load(conn) -> dict[str, Any]:
         dict(r)
         for r in conn.execute(
             """
-            SELECT d.*, v.price_adj, v.price_date, v.fiscal_year
+            SELECT d.*, v.price_adj, v.price_date, v.fiscal_year, c.name AS company_name
             FROM decision_latest d
             LEFT JOIN valuation_latest v ON v.ticker = d.ticker
+            LEFT JOIN companies c ON c.ticker = d.ticker
             ORDER BY CASE d.action
                 WHEN 'AL' THEN 1 WHEN 'BEKLE' THEN 2 WHEN 'SAT' THEN 3
                 WHEN 'İZLE' THEN 4 ELSE 5 END, d.ticker
@@ -81,7 +90,12 @@ def _load(conn) -> dict[str, Any]:
     positions = [
         dict(r)
         for r in conn.execute(
-            "SELECT * FROM portfolio_position ORDER BY weight DESC, ticker"
+            """
+            SELECT p.*, c.name AS company_name
+            FROM portfolio_position p
+            LEFT JOIN companies c ON c.ticker = p.ticker
+            ORDER BY p.weight DESC, p.ticker
+            """
         )
     ]
     skipped = [
@@ -115,8 +129,9 @@ def _load(conn) -> dict[str, Any]:
 def _oku_txt() -> str:
     return (
         "BIST-VIA raporları (kişisel, bu PC). Emir yok. Nihai karar sende.\n\n"
-        "1) BIST-VIA-Rapor.xlsx dosyasına çift tıkla → Excel veya Google Sheets.\n"
-        "2) Excel yoksa BIST-VIA-Rapor.html dosyasına çift tıkla → Edge/Chrome.\n\n"
+        "1) BIST-VIA.html dosyasına çift tıkla → arayüz (Edge/Chrome).\n"
+        "   veya BIST-VIA-Ac.bat (aynı klasörde).\n"
+        "2) BIST-VIA-Rapor.xlsx → Excel tablosu.\n\n"
         "GitHub sayfasında HTML kaynak kodu görünür; o normal. Dosyayı indirip\n"
         "kendi bilgisayarında aç.\n"
         "Onur-main zip'i yanlış daldır; bist_via klasörü olan zip'i kullan.\n"

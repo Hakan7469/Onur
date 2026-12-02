@@ -1,7 +1,9 @@
 # reporting/
 
-Windows’ta asıl dosya: **`BIST-VIA-Rapor.xlsx`** (çift tık → Excel).
-Excel yoksa **`BIST-VIA-Rapor.html`** (çift tık → tarayıcı).
+Windows’ta asıl ekran: **`BIST-VIA.html`** (çift tık → tarayıcı arayüzü)
+veya üst klasördeki **`BIST-VIA-Ac.bat`**.
+
+Excel tablosu: **`BIST-VIA-Rapor.xlsx`**.
 
 GitHub blob sayfası HTML’i kod gibi gösterir; Download edip yerelde aç.
 

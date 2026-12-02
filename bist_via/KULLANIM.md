@@ -39,16 +39,15 @@ Bu komut: güncel XU100, KAP özet, kâğıt 8 hissenin fiyatı ve finansalı, o
 
 ## Ne okunur (Windows: çift tıkla)
 
-GitHub HTML’i kaynak kod gösterir. İndirip kendi PC’de aç.
+Asıl ekran: **`reporting/BIST-VIA.html`** veya kökteki **`BIST-VIA-Ac.bat`**.
+GitHub sayfası kod gösterir; dosyayı indirip kendi PC’de aç.
 
 | Dosya | Ne olur |
 |-------|---------|
-| `reporting/BIST-VIA-Rapor.xlsx` | Excel / Google Sheets (asıl dosya) |
-| `reporting/BIST-VIA-Rapor.html` | Edge/Chrome (Excel yoksa) |
+| `reporting/BIST-VIA.html` | Arayüz (Edge/Chrome) |
+| `BIST-VIA-Ac.bat` | Aynı arayüzü açar |
+| `reporting/BIST-VIA-Rapor.xlsx` | Excel tablosu |
 | `reporting/OKU.txt` | kısa tarif |
-| `reporting/karar.md` | 100 hisse AL/BEKLE/SAT/İZLE/REDDET |
-| `reporting/portfoy.md` | 8 isim + %15 nakit (örnek 1 milyon TL) |
-| `reporting/izleme.md` | XU100 giren/çıkan, karar farkı, A2 uyarısı |
 
 Örnek sermayeyi değiştirmek: `scripts/portfolio.py --capital 500000`
 
